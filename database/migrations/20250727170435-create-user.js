@@ -28,15 +28,6 @@ module.exports = {
         allowNull: false,
         type: Sequelize.DATE
       },
-      role_id: {
-        type: Sequelize.UUID,
-        references: {
-          model: 'Roles',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'SET NULL'
-      },
       status: {
         type: Sequelize.ENUM('active', 'inactive', 'banned'),
         defaultValue: 'active'

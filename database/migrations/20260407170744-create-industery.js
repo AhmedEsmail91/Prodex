@@ -2,24 +2,22 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('Roles', {
+    await queryInterface.createTable('Industeries', {
       id: {
         allowNull: false,
-        defaultValue: Sequelize.UUIDV4,
+        autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.UUID
+        type: Sequelize.INTEGER
       },
-      name_en: {
+      firstName: {
         type: Sequelize.STRING
       },
-      name_ar: {
+      lastName: {
         type: Sequelize.STRING
       },
-      guard_name: {
-        type: Sequelize.ENUM('api', 'app'),
-        defaultValue: 'api'
+      email: {
+        type: Sequelize.STRING
       },
-      
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
@@ -27,14 +25,10 @@ module.exports = {
       updatedAt: {
         allowNull: false,
         type: Sequelize.DATE
-      },
-      deletedAt: {
-        allowNull: true,
-        type: Sequelize.DATE
       }
     });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('Roles');
+    await queryInterface.dropTable('Industeries');
   }
 };

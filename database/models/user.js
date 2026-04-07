@@ -11,17 +11,9 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      this.hasMany(models.AccessToken, {
-        foreignKey: 'user_id',
-        as: 'accessTokens'
-      });
       this.hasMany(models.Otp, {
         foreignKey: 'user_id',
         as: 'otps'
-      });
-      this.belongsTo(models.Role, {
-        foreignKey: 'role_id',
-        as: 'role'
       });
     }
   }

@@ -56,7 +56,6 @@ const signin = catchError(async (req, res, next) => {
     );
     res.status(200).json({ message: "Login successful", token });
 });
-
 module.exports= {
     signin
 };
