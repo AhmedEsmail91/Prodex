@@ -4,11 +4,6 @@ const {
 } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
   class Otp extends Model {
-    /**
-     * Helper method for defining associations.
-     * This method is not a part of Sequelize lifecycle.
-     * The `models/index` file will call this method automatically.
-     */
     static associate(models) {
       this.belongsTo(models.User, {
         foreignKey: 'user_id',
@@ -23,14 +18,14 @@ module.exports = (sequelize, DataTypes) => {
       primaryKey: true
     },
     user_id: DataTypes.UUID,
-    otp: DataTypes.UUID,
+    otp: DataTypes.STRING,
     expiry: DataTypes.DATE,
-    uuid: DataTypes.STRING,
+    type:DataTypes.ENUM('email', 'phone'),
     status: {
       type: DataTypes.ENUM('active', 'inactive'),
       defaultValue: 'active'
     },
-
+    deletedAt: DataTypes.DATE
   }, {
     sequelize,
     timestamps: true,

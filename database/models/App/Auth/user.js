@@ -5,15 +5,14 @@ const {
 } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {
-    /**
-     * Helper method for defining associations.
-     * This method is not a part of Sequelize lifecycle.
-     * The `models/index` file will call this method automatically.
-     */
     static associate(models) {
       this.hasMany(models.Otp, {
         foreignKey: 'user_id',
         as: 'otps'
+      });
+      this.hasMany(models.UserFCMTokens, {
+        foreignKey: 'user_id',
+        as: 'fcm_tokens'
       });
     }
   }
@@ -23,12 +22,28 @@ module.exports = (sequelize, DataTypes) => {
       defaultValue: DataTypes.UUIDV4,
       primaryKey: true
     },
-    username: DataTypes.STRING,
+    f_name: DataTypes.STRING,
+    l_name: DataTypes.STRING,
     password: DataTypes.STRING,
     email: DataTypes.STRING,
-    contact: DataTypes.STRING,
+    phone: DataTypes.STRING,
+    profile_pic: DataTypes.STRING,
+    country: DataTypes.STRING,
+    fb_uid: DataTypes.STRING,
+    login_type: DataTypes.ENUM('firebase', 'locally'),
+    platform: DataTypes.ENUM('web','phone'),
+    last_login: DataTypes.DATE,
+    email_verified: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
+    phone_verified: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
     status: DataTypes.ENUM('active', 'inactive', 'banned'),
-    role_id: DataTypes.UUID,
+    accessTo: DataTypes.ARRAY(DataTypes.STRING),
+    deletedAt: DataTypes.DATE
   }, {
     sequelize,
     timestamps: true,

@@ -19,18 +19,17 @@ module.exports = {
         onDelete: 'CASCADE'
       },
       otp: {
-        type: Sequelize.ENUM('active', 'inactive')
+        type: Sequelize.STRING
       },
       expiry: {
         type: Sequelize.DATE
       },
-      uuid: {
-        type: Sequelize.STRING
-      },
       status: {
-        type: Sequelize.STRING
+        type: Sequelize.ENUM('active', 'inactive')
       },
-      
+      type: {
+        type: Sequelize.ENUM('email', 'phone')
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
