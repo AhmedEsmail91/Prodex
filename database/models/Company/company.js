@@ -5,14 +5,28 @@ const {
 module.exports = (sequelize, DataTypes) => {
   class Company extends Model {
     static associate(models) {
+      this.hasMany(models.Reviews, { foreignKey: 'company_id', as: 'reviews' });
+      this.belongsTo(models.User, { foreignKey: 'user_id', as: 'user' });
+      this.belongsTo(models.Plan, { foreignKey: 'plan_id', as: 'plan' });
+      this.hasMany(models.AccessTokens, {
+        foreignKey: 'active_company_id',
+        as: 'active_sessions',
+      });
     }
   }
   Company.init({
-    firstName: DataTypes.STRING,
-    lastName: DataTypes.STRING,
-    email: DataTypes.STRING
+    user_id: DataTypes.UUID,
+    web_url: DataTypes.STRING,
+    contact_email: DataTypes.STRING,
+    contact_phone: DataTypes.STRING,
+    plan_id: DataTypes.UUID,
+    address: DataTypes.STRING,
+    coordinates: DataTypes.STRING,
+    max_rfq_submissions: DataTypes.INTEGER,
   }, {
     sequelize,
+    timestamps: true,
+    paranoid: true,
     modelName: 'Company',
   });
   return Company;

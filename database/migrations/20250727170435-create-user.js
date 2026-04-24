@@ -1,72 +1,79 @@
 'use strict';
-/** @type {import('sequelize-cli').Migration} */
+
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Users', {
       id: {
-      type: Sequelize.UUID,
-      defaultValue: Sequelize.UUIDV4,
-      primaryKey: true
+        type: Sequelize.UUID,
+        defaultValue: Sequelize.UUIDV4,
+        primaryKey: true,
       },
+
       f_name: {
-      type: Sequelize.STRING
+        type: Sequelize.STRING,
+        allowNull: false,
       },
+
       l_name: {
-      type: Sequelize.STRING
+        type: Sequelize.STRING,
+        allowNull: true,
       },
-      password: {
-      type: Sequelize.STRING
-      },
+
       email: {
-      type: Sequelize.STRING
+        type: Sequelize.STRING,
+        allowNull: true,
+        unique: true,
       },
+
       phone: {
-      type: Sequelize.STRING
+        type: Sequelize.STRING,
+        allowNull: true,
+        unique: true,
       },
-      profile_pic: {
-      type: Sequelize.STRING
+
+      password: {
+        type: Sequelize.STRING,
+        allowNull: true, // null for firebase users
       },
-      country: {
-      type: Sequelize.STRING
+
+      role: {
+        type: Sequelize.ENUM('user', 'admin'),
+        defaultValue: 'user',
       },
-      fb_uid: {
-      type: Sequelize.STRING
-      },
-      platform: {
-      type: Sequelize.ENUM('web', 'phone')
-      },
-      last_login: {
-      type: Sequelize.DATE
-      },
-      email_verified: {
-        type: Sequelize.BOOLEAN,
-        defaultValue: false
-      },
-      phone_verified: {
-        type: Sequelize.BOOLEAN,
-        defaultValue: false
-      },
+
       status: {
-        type: Sequelize.ENUM('active', 'inactive', 'banned')
+        type: Sequelize.ENUM('active', 'inactive', 'banned'),
+        defaultValue: 'active',
       },
-      accessTo: {
-        type: Sequelize.ARRAY(Sequelize.STRING)
+
+      preferred_language: {
+        type: Sequelize.STRING,
+        defaultValue: 'en',
       },
+
+      last_login_at: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
+
       createdAt: {
-      allowNull: false,
-      type: Sequelize.DATE
+        allowNull: false,
+        type: Sequelize.DATE,
       },
+
       updatedAt: {
         allowNull: false,
-        type: Sequelize.DATE
+        type: Sequelize.DATE,
       },
+
       deletedAt: {
+        type: Sequelize.DATE,
         allowNull: true,
-        type: Sequelize.DATE
-      }
+      },
     });
   },
-  async down(queryInterface, Sequelize) {
+
+  async down(queryInterface) {
     await queryInterface.dropTable('Users');
-  }
+  },
 };

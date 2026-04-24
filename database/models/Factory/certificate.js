@@ -8,11 +8,14 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Certificate.init({
-    firstName: DataTypes.STRING,
-    lastName: DataTypes.STRING,
-    email: DataTypes.STRING
+    title: DataTypes.STRING,
+    description: DataTypes.STRING,
+    attachment: DataTypes.UUID,
+    releasedAt: DataTypes.DATE
   }, {
     sequelize,
+    timestamps: true,
+    paranoid: true,
     modelName: 'Certificate',
   });
   return Certificate;

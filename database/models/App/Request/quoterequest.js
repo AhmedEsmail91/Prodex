@@ -13,6 +13,8 @@ module.exports = (sequelize, DataTypes) => {
     email: DataTypes.STRING
   }, {
     sequelize,
+    timestamps: true,
+    paranoid: true,
     modelName: 'QuoteRequest',
   });
   return QuoteRequest;

@@ -5,14 +5,29 @@ const {
 module.exports = (sequelize, DataTypes) => {
   class Category extends Model {
     static associate(models) {
+      this.belongsTo(models.Industry, {
+        foreignKey: 'industry_id',
+        as: 'industry'
+      });
+      this.hasMany(models.Category, {
+        foreignKey: 'parent_id',
+        as: 'subcategories'
+      });
     }
   }
   Category.init({
-    firstName: DataTypes.STRING,
-    lastName: DataTypes.STRING,
-    email: DataTypes.STRING
+    name_en:DataTypes.STRING,
+    name_ar:DataTypes.STRING,
+    description_en:DataTypes.STRING,
+    description_ar:DataTypes.STRING,
+    parent_id:DataTypes.UUID,
+    industry_id:DataTypes.UUID,
+    notes:DataTypes.STRING,
+    deletedAt:DataTypes.DATE
   }, {
     sequelize,
+    timestamps: true,
+    paranoid: true,
     modelName: 'Category',
   });
   return Category;

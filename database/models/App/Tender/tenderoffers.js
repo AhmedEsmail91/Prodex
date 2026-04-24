@@ -3,17 +3,19 @@ const {
   Model
 } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
-  class Tender extends Model {
+  class TenderOffers extends Model {
     static associate(models) {
     }
   }
-  Tender.init({
+  TenderOffers.init({
     firstName: DataTypes.STRING,
     lastName: DataTypes.STRING,
     email: DataTypes.STRING
   }, {
     sequelize,
-    modelName: 'Tender',
+    timestamps: true,
+    paranoid: true,
+    modelName: 'TenderOffers',
   });
-  return Tender;
+  return TenderOffers;
 };

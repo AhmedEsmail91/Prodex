@@ -10,7 +10,10 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Plan.init({
-    name: DataTypes.STRING,
+    name_en: DataTypes.STRING,
+    name_ar: DataTypes.STRING,
+    description_en: DataTypes.STRING,
+    description_ar: DataTypes.STRING,
     type: DataTypes.ENUM('monthly', 'yearly'),
     availability_type: DataTypes.ENUM('company', 'factory'),
     price: DataTypes.FLOAT

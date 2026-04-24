@@ -2,7 +2,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('UserFCMTokens', {
+    await queryInterface.createTable('Notifications', {
       id: {
         allowNull: false,
         primaryKey: true,
@@ -16,25 +16,37 @@ module.exports = {
           model: 'Users',
           key: 'id'
         },
-        onDelete: 'CASCADE',
+        onDelete: 'SET NULL',
         onUpdate: 'CASCADE'
       },
-      token: {
-        type: Sequelize.TEXT,
-        allowNull: false
+      type_id: {
+        type: Sequelize.UUID,
+        allowNull: false,
+        references: {
+          model: 'NotificationTypes',
+          key: 'id'
+        },
+        onDelete: 'SET NULL',
+        onUpdate: 'CASCADE'
       },
-      platform: {
+      title_en: {
         type: Sequelize.STRING
       },
-      device_info: {
-        allowNull: true,
-        type: Sequelize.JSONB
+      title_ar: {
+        type: Sequelize.STRING
       },
-      last_used_at: {
-        type: Sequelize.DATE
+      body_en: {
+        type: Sequelize.STRING
       },
-      deletedAt: {
-        type: Sequelize.DATE
+      body_ar: {
+        type: Sequelize.STRING
+      },
+      data: {
+        type: Sequelize.JSON
+      },
+      is_read: {
+        type: Sequelize.BOOLEAN,
+        defaultValue: false
       },
       createdAt: {
         allowNull: false,
@@ -43,10 +55,13 @@ module.exports = {
       updatedAt: {
         allowNull: false,
         type: Sequelize.DATE
+      },
+      deletedAt: {
+        type: Sequelize.DATE
       }
     });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('UserFCMTokens');
+    await queryInterface.dropTable('Notifications');
   }
 };

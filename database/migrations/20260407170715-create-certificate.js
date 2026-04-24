@@ -5,18 +5,23 @@ module.exports = {
     await queryInterface.createTable('Certificates', {
       id: {
         allowNull: false,
-        autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.INTEGER
+        type: Sequelize.UUID,
+        defaultValue: Sequelize.UUIDV4
       },
-      firstName: {
-        type: Sequelize.STRING
+      title:{ type: Sequelize.STRING },
+      description:{ type: Sequelize.STRING },
+      attachment: {
+        type: Sequelize.UUID,
+        references: {
+          model: 'Files',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
       },
-      lastName: {
-        type: Sequelize.STRING
-      },
-      email: {
-        type: Sequelize.STRING
+      releasedAt:{
+        type: Sequelize.DATE
       },
       createdAt: {
         allowNull: false,
@@ -24,6 +29,9 @@ module.exports = {
       },
       updatedAt: {
         allowNull: false,
+        type: Sequelize.DATE
+      },
+      deletedAt:{
         type: Sequelize.DATE
       }
     });

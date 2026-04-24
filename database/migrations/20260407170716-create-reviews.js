@@ -2,21 +2,27 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('Factories', {
+    await queryInterface.createTable('Reviews', {
       id: {
         allowNull: false,
-        autoIncrement: true,
         primaryKey: true,
+        type: Sequelize.UUID,
+        defaultValue: Sequelize.UUIDV4
+      },
+      type: {
+        type: Sequelize.ENUM('company', 'factory')
+      },
+      rate: {
         type: Sequelize.INTEGER
       },
-      firstName: {
-        type: Sequelize.STRING
+      message: {
+        type: Sequelize.TEXT
       },
-      lastName: {
-        type: Sequelize.STRING
+      rated: {
+        type: Sequelize.UUID
       },
-      email: {
-        type: Sequelize.STRING
+      rater: {
+        type: Sequelize.UUID
       },
       createdAt: {
         allowNull: false,
@@ -25,10 +31,13 @@ module.exports = {
       updatedAt: {
         allowNull: false,
         type: Sequelize.DATE
+      },
+      deletedAt:{
+        type: Sequelize.DATE
       }
     });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('Factories');
+    await queryInterface.dropTable('Reviews');
   }
 };

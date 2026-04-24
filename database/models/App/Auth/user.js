@@ -14,6 +14,37 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'user_id',
         as: 'fcm_tokens'
       });
+      this.hasMany(models.Reviews, {
+        foreignKey: 'createdBy',
+        as: 'reviews'
+      });
+      // Profile (1-1)
+      this.hasOne(models.UserProfiles, {
+        foreignKey: 'user_id',
+        as: 'profile',
+        onDelete: 'CASCADE',
+      });
+      // Companies (1-1)
+      this.hasOne(models.Companies, {
+        foreignKey: 'user_id',
+        as: 'company',
+        onDelete: 'CASCADE',
+      });
+
+      // Factories (1-1) (optional)
+      this.hasOne(models.Factories, {
+        foreignKey: 'user_id',
+        as: 'factory',
+        onDelete: 'CASCADE',
+      });
+
+      // Access Tokens (sessions)
+      this.hasMany(models.AccessTokens, {
+        foreignKey: 'user_id',
+        as: 'sessions',
+        onDelete: 'CASCADE',
+      });
+
     }
   }
   User.init({
@@ -22,28 +53,56 @@ module.exports = (sequelize, DataTypes) => {
       defaultValue: DataTypes.UUIDV4,
       primaryKey: true
     },
-    f_name: DataTypes.STRING,
-    l_name: DataTypes.STRING,
-    password: DataTypes.STRING,
-    email: DataTypes.STRING,
-    phone: DataTypes.STRING,
-    profile_pic: DataTypes.STRING,
-    country: DataTypes.STRING,
-    fb_uid: DataTypes.STRING,
-    login_type: DataTypes.ENUM('firebase', 'locally'),
-    platform: DataTypes.ENUM('web','phone'),
-    last_login: DataTypes.DATE,
-    email_verified: {
-      type: DataTypes.BOOLEAN,
-      defaultValue: false
+    f_name: {
+      type: DataTypes.STRING,
+      allowNull: false,
     },
-    phone_verified: {
-      type: DataTypes.BOOLEAN,
-      defaultValue: false
+    l_name: {
+      type: DataTypes.STRING,
+      allowNull: true,
     },
-    status: DataTypes.ENUM('active', 'inactive', 'banned'),
-    accessTo: DataTypes.ARRAY(DataTypes.STRING),
-    deletedAt: DataTypes.DATE
+    email: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      unique: true,
+    },
+    phone: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      unique: true,
+    },
+    password: {
+      type: DataTypes.STRING,
+      allowNull: true, // null for firebase users
+    },
+    role: {
+      type: DataTypes.ENUM('user', 'admin'),
+      defaultValue: 'user',
+    },
+    status: {
+      type: DataTypes.ENUM('active', 'inactive', 'banned'),
+      defaultValue: 'active',
+    },
+    preferred_language: {
+      type: DataTypes.STRING,
+      defaultValue: 'en',
+    },
+    last_login_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    createdAt: {
+      allowNull: false,
+      type: DataTypes.DATE,
+    },
+    updatedAt: {
+      allowNull: false,
+      type: DataTypes.DATE,
+    },
+    deletedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   }, {
     sequelize,
     timestamps: true,

@@ -9,8 +9,18 @@ module.exports = {
         type: Sequelize.UUID,
         defaultValue: Sequelize.UUIDV4
       },
-      name: {
+      name_en: {
         allowNull: false,
+        type: Sequelize.STRING
+      },
+      name_ar: {
+        allowNull: false,
+        type: Sequelize.STRING
+      },
+      description_en: {
+        type: Sequelize.STRING
+      },
+      description_ar: {
         type: Sequelize.STRING
       },
       type: {

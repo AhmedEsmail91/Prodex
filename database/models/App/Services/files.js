@@ -11,7 +11,6 @@ module.exports = (sequelize, DataTypes) => {
     name: DataTypes.STRING,
     url: DataTypes.STRING,
     type: DataTypes.STRING,
-    related_id: DataTypes.UUID, // ID of the related entity (Tender, Chat, etc...)
     deletedAt: DataTypes.DATE 
   }, {
     sequelize,

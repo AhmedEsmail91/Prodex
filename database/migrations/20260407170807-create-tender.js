@@ -5,18 +5,68 @@ module.exports = {
     await queryInterface.createTable('Tenders', {
       id: {
         allowNull: false,
-        autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.INTEGER
+        type: Sequelize.UUID,
+        defaultValue: Sequelize.UUIDV4
       },
-      firstName: {
+      title: {
         type: Sequelize.STRING
       },
-      lastName: {
+      description: {
         type: Sequelize.STRING
       },
-      email: {
-        type: Sequelize.STRING
+      category_id: {
+        type: Sequelize.UUID,
+        references: {
+          model: 'Categories',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
+      },
+      detailed_requirements: {
+        type: Sequelize.TEXT
+      },
+      quantity: {
+        type: Sequelize.INTEGER,
+        defaultValue: 1
+      },
+      budget: {
+        type: Sequelize.DECIMAL(10, 2)
+      },
+      deadline: {
+        type: Sequelize.DATE
+      },
+      status:{
+        type: Sequelize.ENUM('closing-soon', 'closed', 'active','draft'),
+        defaultValue: 'active'
+      },
+      published_at: {
+        type: Sequelize.DATE
+      },
+      republish_count: {
+        type: Sequelize.INTEGER,
+        defaultValue: 0
+      },
+      number_of_proposals: { // the number of bids placed on the tender (proposals)
+        type: Sequelize.INTEGER,
+        defaultValue: 0
+      },
+      views_number: { // the number of views the tender has received
+        type: Sequelize.INTEGER,
+        defaultValue: 0
+      },
+      industry_id: {
+        type: Sequelize.UUID,
+        references: {
+          model: 'Industries',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
+      },
+      attachment_array: {
+        type: Sequelize.ARRAY(Sequelize.UUID),
       },
       createdAt: {
         allowNull: false,
@@ -24,6 +74,9 @@ module.exports = {
       },
       updatedAt: {
         allowNull: false,
+        type: Sequelize.DATE
+      },
+      deletedAt:{
         type: Sequelize.DATE
       }
     });

@@ -3,7 +3,7 @@ const {
   Model
 } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
-  class FactoryLegelPapers extends Model {
+  class RequestResponse extends Model {
     /**
      * Helper method for defining associations.
      * This method is not a part of Sequelize lifecycle.
@@ -13,13 +13,15 @@ module.exports = (sequelize, DataTypes) => {
       // define association here
     }
   }
-  FactoryLegelPapers.init({
-    firstName: DataTypes.STRING,
-    lastName: DataTypes.STRING,
-    email: DataTypes.STRING
+  RequestResponse.init({
+    tender_id: DataTypes.UUID,
+    file_id: DataTypes.UUID,
+    note: DataTypes.STRING
   }, {
     sequelize,
-    modelName: 'FactoryLegelPapers',
+    timestamps: true,
+    paranoid: true,
+    modelName: 'RequestResponse',
   });
-  return FactoryLegelPapers;
+  return RequestResponse;
 };
