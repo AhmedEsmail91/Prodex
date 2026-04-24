@@ -25,14 +25,14 @@ module.exports = (sequelize, DataTypes) => {
         onDelete: 'CASCADE',
       });
       // Companies (1-1)
-      this.hasOne(models.Companies, {
+      this.hasOne(models.Company, {
         foreignKey: 'user_id',
         as: 'company',
         onDelete: 'CASCADE',
       });
 
       // Factories (1-1) (optional)
-      this.hasOne(models.Factories, {
+      this.hasOne(models.Factory, {
         foreignKey: 'user_id',
         as: 'factory',
         onDelete: 'CASCADE',

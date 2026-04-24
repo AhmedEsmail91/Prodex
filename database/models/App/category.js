@@ -20,6 +20,7 @@ module.exports = (sequelize, DataTypes) => {
     name_ar:DataTypes.STRING,
     description_en:DataTypes.STRING,
     description_ar:DataTypes.STRING,
+    image_id:DataTypes.UUID,
     parent_id:DataTypes.UUID,
     industry_id:DataTypes.UUID,
     notes:DataTypes.STRING,

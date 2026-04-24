@@ -1,10 +1,13 @@
 const Joi = require('joi')
 const signupSchemaVal = Joi.object({
-    username: Joi.string().min(2).max(20).required(),
+    f_name: Joi.string().min(2).max(20).required(),
+    l_name: Joi.string().min(2).max(20).required(),
     email: Joi.string().email().required(),
-    role_id: Joi.string().hex().length(24).required(),
+    role: Joi.string().required(),
+    industry_id: Joi.string().hex().length(24).required(),
+    company_size: Joi.string().required(),
+    country: Joi.string().required(),
     password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).required(),
-    rePassword: Joi.valid(Joi.ref('password')).required()
 })
 const signinSchemaVal = Joi.object({ 
     email: Joi.string().email().required(),

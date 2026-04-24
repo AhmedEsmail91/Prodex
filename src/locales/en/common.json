@@ -1,0 +1,95 @@
+{
+  "USER":{
+    "NOT_FOUND": "User not found",
+    "ALREADY_EXISTS": "User already exists",
+    "NOT_ACTIVE": "User account is not active",
+    "BLOCKED": "User account is blocked",
+    "INVALID_USER_TYPE": "Invalid user type",
+    "LOGGED_IN": "User logged in successfully",
+    "LOGGED_OUT": "User logged out successfully"
+  },
+  
+  "INVALID_CREDENTIALS": "Invalid email or password",
+  "PASSWORD_TOO_WEAK": "Password is too weak",
+
+  "USED_ALREADY": {
+    "EMAIL_ALREADY_USED": "Email is already used",
+    "PHONE_ALREADY_USED": "Phone number is already used"
+  },
+
+  "OTP":{
+    "INVALID": "Invalid OTP",
+    "EXPIRED": "OTP has expired",
+    "SENT": "OTP has been sent to your email/phone"
+  },
+  "AUTH": {
+    "UNAUTHORIZED": "Unauthorized access",
+    "ACCESS_DENIED": "Access denied"
+  },
+
+  "INDUSTRY_NOT_FOUND": "Industry not found",
+  "INDUSTRY_ALREADY_EXISTS": "Industry already exists",
+
+  "CATEGORY_NOT_FOUND": "Category not found",
+  "CATEGORY_ALREADY_EXISTS": "Category already exists",
+  "CATEGORY_PARENT_NOT_FOUND": "Parent category not found",
+  "CATEGORY_INVALID_PARENT": "Invalid parent category",
+  "CATEGORY_HAS_CHILDREN": "Category has sub-categories and cannot be deleted",
+
+  "FACTORY_NOT_FOUND": "Factory not found",
+  "FACTORY_ALREADY_EXISTS": "Factory already exists",
+  "FACTORY_NOT_APPROVED": "Factory is not approved yet",
+  "FACTORY_BLOCKED": "Factory is blocked",
+
+  "COMPANY_NOT_FOUND": "Company not found",
+  "COMPANY_ALREADY_EXISTS": "Company already exists",
+  "COMPANY_NOT_APPROVED": "Company is not approved yet",
+  "COMPANY_BLOCKED": "Company is blocked",
+
+  "PRODUCT_NOT_FOUND": "Product not found",
+  "PRODUCT_ALREADY_EXISTS": "Product already exists",
+  "PRODUCT_NOT_AVAILABLE": "Product is not available",
+  "PRODUCT_OUT_OF_STOCK": "Product is out of stock",
+  "PRODUCT_INVALID_CATEGORY": "Product category is invalid",
+
+  "TENDER_NOT_FOUND": "Tender not found",
+  "TENDER_ALREADY_EXISTS": "Tender already exists",
+  "TENDER_CLOSED": "Tender is closed",
+  "TENDER_EXPIRED": "Tender has expired",
+  "TENDER_INVALID_STATUS": "Invalid tender status",
+  "TENDER_ALREADY_APPLIED": "You already applied to this tender",
+
+  "RFQ_NOT_FOUND": "RFQ not found",
+  "RFQ_ALREADY_EXISTS": "RFQ already exists",
+  "RFQ_CLOSED": "RFQ is closed",
+  "RFQ_ALREADY_QUOTED": "RFQ already has a quotation",
+  "RFQ_ALREADY_REJECTED": "RFQ is already rejected",
+  "RFQ_INVALID_STATUS": "Invalid RFQ status",
+  "RFQ_NOT_ALLOWED": "You are not allowed to access this RFQ",
+
+  "RFQ_RESPONSE_NOT_FOUND": "RFQ response not found",
+  "RFQ_RESPONSE_ALREADY_EXISTS": "RFQ response already exists",
+  "RFQ_RESPONSE_ALREADY_SENT": "RFQ response already sent",
+  "RFQ_RESPONSE_INVALID_STATUS": "Invalid RFQ response status",
+  "RFQ_RESPONSE_NOT_ALLOWED": "You are not allowed to access this RFQ response",
+
+  "NOTIFICATION_NOT_FOUND": "Notification not found",
+  "NOTIFICATION_ALREADY_READ": "Notification already marked as read",
+  "NOTIFICATION_DISABLED": "Notifications are disabled",
+
+  "CHAT_NOT_FOUND": "Chat not found",
+  "CHAT_ALREADY_EXISTS": "Chat already exists",
+  "CHAT_ACCESS_DENIED": "You are not allowed to access this chat",
+  "MESSAGE_NOT_FOUND": "Message not found",
+  "MESSAGE_EMPTY": "Message cannot be empty",
+  "MESSAGE_TOO_LONG": "Message is too long",
+
+  "FILE_NOT_FOUND": "File not found",
+  "FILE_UPLOAD_FAILED": "File upload failed",
+  "INVALID_FILE_TYPE": "Invalid file type",
+
+  "VALIDATION_ERROR": "Validation error",
+  "DATABASE_ERROR": "Database error",
+  "UNKNOWN_ERROR": "Something went wrong",
+  "INTERNAL_SERVER_ERROR": "Internal server error"
+}

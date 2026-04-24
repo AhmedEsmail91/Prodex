@@ -1,0 +1,58 @@
+{
+  "SUCCESS": {
+    "USER_CREATED": "User created successfully",
+    "USER_UPDATED": "User updated successfully",
+    "USER_DELETED": "User deleted successfully",
+    "USER_FETCHED": "User retrieved successfully",
+
+    "INDUSTRY_CREATED": "Industry created successfully",
+    "INDUSTRY_FETCHED": "Industry retrieved successfully",
+    "INDUSTRY_UPDATED": "Industry updated successfully",
+    "INDUSTRY_DELETED": "Industry deleted successfully",
+
+    "CATEGORY_CREATED": "Category created successfully",
+    "CATEGORY_FETCHED": "Category retrieved successfully",
+    "CATEGORY_UPDATED": "Category updated successfully",
+    "CATEGORY_DELETED": "Category deleted successfully",
+
+    "FACTORY_CREATED": "Factory created successfully",
+    "FACTORY_FETCHED": "Factory retrieved successfully",
+    "FACTORY_UPDATED": "Factory updated successfully",
+    "FACTORY_DELETED": "Factory deleted successfully",
+
+    "COMPANY_CREATED": "Company created successfully",
+    "COMPANY_FETCHED": "Company retrieved successfully",
+    "COMPANY_UPDATED": "Company updated successfully",
+    "COMPANY_DELETED": "Company deleted successfully",
+
+    "PRODUCT_CREATED": "Product created successfully",
+    "PRODUCT_FETCHED": "Product retrieved successfully",
+    "PRODUCT_UPDATED": "Product updated successfully",
+    "PRODUCT_DELETED": "Product deleted successfully",
+    "PRODUCT_FOUND": "Product found successfully",
+    "PRODUCT_NOT_FOUND": "Product not found",
+
+    "TENDER_CREATED": "Tender created successfully",
+    "TENDER_FETCHED": "Tender retrieved successfully",
+    "TENDER_UPDATED": "Tender updated successfully",
+    "TENDER_DELETED": "Tender deleted successfully",
+    "TENDER_CLOSED": "Tender closed successfully",
+
+    "RFQ_CREATED": "RFQ created successfully",
+    "RFQ_FETCHED": "RFQ retrieved successfully",
+    "RFQ_UPDATED": "RFQ updated successfully",
+    "RFQ_CLOSED": "RFQ closed successfully",
+
+    "RFQ_RESPONSE_CREATED": "RFQ response sent successfully",
+    "RFQ_RESPONSE_FETCHED": "RFQ response retrieved successfully",
+
+    "NOTIFICATION_SENT": "Notification sent successfully",
+    "NOTIFICATION_FETCHED": "Notifications retrieved successfully",
+    "NOTIFICATION_READ": "Notification marked as read",
+
+    "CHAT_CREATED": "Chat created successfully",
+    "CHAT_FETCHED": "Chat retrieved successfully",
+    "MESSAGE_SENT": "Message sent successfully",
+    "MESSAGE_FETCHED": "Messages retrieved successfully"
+  }
+}

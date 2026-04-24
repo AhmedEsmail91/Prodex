@@ -1,7 +1,7 @@
 const {createTransport} = require("nodemailer");
-const  Templates  = require('./emailTemplates');
+const  Templates  = require('./../templates/emailTemplates.js');
 
-const sendOTP =async(email,name,otp)=>{
+const sendEmailOTP =async(email,name,otp)=>{
     // configure nodemailer transport
     const transporter = createTransport({
         service: process.env.Email_service,
@@ -12,7 +12,7 @@ const sendOTP =async(email,name,otp)=>{
     });
     // create email options
     const info=await transporter.sendMail({
-        from: `"eBookingCinema"< ${process.env.Email_user} >`,
+        from: `"Prodex-info"< ${process.env.Email_user} >`,
         to: email,
         subject: "Please verify your email address",
         // text: "Hello world?",
@@ -31,7 +31,7 @@ const sendTickets =async(email,name,tickets)=>{
     });
     // create email options
     const info=await transporter.sendMail({
-        from: `"eBookingCinema"< ${process.env.Email_user} >`,
+        from: `"Prodex-info"< ${process.env.Email_user} >`,
         to: email,
         subject: "Your tickets are ready, have fun!",
         // text: "Hello world?",
@@ -50,7 +50,7 @@ const sendResetPasswordToken =async(email,name,link)=>{
     });
     // create email options
     const info=await transporter.sendMail({
-        from: `"eBookingCinema"< ${process.env.Email_user} >`,
+        from: `"Prodex-info"< ${process.env.Email_user} >`,
         to: email,
         subject: "Reset your password",
         // text: "Hello world?",
@@ -59,7 +59,7 @@ const sendResetPasswordToken =async(email,name,link)=>{
     console.log("Message sent: %s", info.messageId);
 };
 module.exports= {
-    sendOTP,
+    sendEmailOTP,
     sendTickets,
     sendResetPasswordToken
 };

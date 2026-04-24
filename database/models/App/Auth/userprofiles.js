@@ -40,6 +40,14 @@ module.exports = (sequelize, DataTypes) => {
       onDelete: 'SET NULL',
       onUpdate: 'CASCADE',
     },
+    chat_preference: {
+      type: DataTypes.JSONB,
+      allowNull: true,
+    },
+    notifications_preference: {
+      type: DataTypes.JSONB,
+      allowNull: true,
+    },
     createdAt: {
       allowNull: false,
       type: DataTypes.DATE,
