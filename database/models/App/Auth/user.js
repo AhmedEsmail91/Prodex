@@ -44,7 +44,10 @@ module.exports = (sequelize, DataTypes) => {
         as: 'sessions',
         onDelete: 'CASCADE',
       });
-
+      this.belongsTo(models.Role, {
+        foreignKey: 'role_id',
+        as: 'role'
+      });
     }
   }
   User.init({
@@ -75,9 +78,14 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: true, // null for firebase users
     },
-    role: {
-      type: DataTypes.ENUM('user', 'admin'),
-      defaultValue: 'user',
+    role_id: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'Roles',
+        key: 'id'      },
+      onUpdate: 'CASCADE',
+      onDelete: 'SET NULL',
     },
     status: {
       type: DataTypes.ENUM('active', 'inactive', 'banned'),

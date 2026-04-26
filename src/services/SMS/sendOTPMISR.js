@@ -22,7 +22,14 @@ async function sendOTP(mobile, otp) {
     }
 
     // Construct the URL with query parameters
-    const url = `https://smsmisr.com/api/OTP/?environment=${SMS_MISR_ENV}&username=${SMS_MISR_USERNAME}&password=${SMS_MISR_PASSWORD}&sender=${SMS_MISR_SENDER_ID}&mobile=${mobile}&template=${SMS_MISR_TEMPLATE}&otp=${otp}`;
+    const url =`https://smsmisr.com/api/OTP/?
+                environment=${SMS_MISR_ENV}&
+                username=${SMS_MISR_USERNAME}&
+                password=${SMS_MISR_PASSWORD}&
+                sender=${SMS_MISR_SENDER_ID}&
+                mobile=${mobile}&
+                template=${SMS_MISR_TEMPLATE}&
+                otp=${otp}`;
     try {
         // Send the request
         const response = await axios.post(url);

@@ -16,7 +16,15 @@
     "EMAIL_ALREADY_USED": "Email is already used",
     "PHONE_ALREADY_USED": "Phone number is already used"
   },
-
+  "ROLE": {
+    "NOT_FOUND": "Role not found",
+    "ALREADY_EXISTS": "Role already exists",
+    "HAS_ASSOCIATED_USERS": "Cannot delete role with associated users"
+  },
+  "PERMISSION": {
+    "SOME_NOT_FOUND": "Some permissions not found",
+    "NOT_FOUND": "Permission not found"
+  },
   "OTP":{
     "INVALID": "Invalid OTP",
     "EXPIRED": "OTP has expired",

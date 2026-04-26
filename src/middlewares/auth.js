@@ -47,7 +47,7 @@ exports.Auth = class Auth {
       return next();
     }
 
-    return next(new AppError("Unauthorized", 401));
+    return next(new AppError(req.t("AUTH.UNAUTHORIZED"), 401));
   });
   static allowedToAnd = (...permissions) => {
     return catchError(async (req, res, next) => {
@@ -57,7 +57,7 @@ exports.Auth = class Auth {
           .then(user => user.role.permissions.map(p => p.name)); // get the permissions from the user object from redis or DB
       
       if (!permissions.every(permission => currentUserPermissions?.includes(permission))) {
-        return next(new AppError("You are not allowed to access this route", 403));
+        return next(new AppError(req.t("AUTH.ACCESS_DENIED"), 403));
       }
 
       return next();
@@ -72,7 +72,7 @@ exports.Auth = class Auth {
           .then(user => user.role.permissions.map(p => p.name)); // get the permissions from the user object from redis or DB
       
       if (!permissions.some(permission => currentUserPermissions?.includes(permission))) {
-        return next(new AppError("You are not allowed to access this route", 403));
+        return next(new AppError(req.t("AUTH.ACCESS_DENIED"), 403));
       }
 
       return next();
@@ -85,7 +85,7 @@ exports.Auth = class Auth {
     } = req.auth || {};
 
     if (!userId) {
-      return next(new AppError("Unauthorized", 401));
+      return next(new AppError(req.t("AUTH.UNAUTHORIZED"), 401));
     }
 
     const user = await getFullUserData(userId);

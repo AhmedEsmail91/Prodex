@@ -21,6 +21,14 @@ module.exports = {
       description_ar: {
         type: Sequelize.STRING
       },
+      image_id:{ type: Sequelize.UUID,
+        references: {
+          model: 'Files',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
+       },
       notes: {
         type: Sequelize.STRING
       },

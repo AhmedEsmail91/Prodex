@@ -9,6 +9,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'industry_id',
         as: 'categories'
       });
+      this.belongsTo(models.Files, {
+        foreignKey: 'image_id',
+        as: 'image'
+      });
     }
   }
   Industry.init({
@@ -16,6 +20,15 @@ module.exports = (sequelize, DataTypes) => {
     name_ar:DataTypes.STRING,
     description_en:DataTypes.STRING,
     description_ar:DataTypes.STRING,
+    image_id: {
+      type: DataTypes.UUID,
+      references: {
+        model: 'Files',
+        key: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'SET NULL'
+    },
     notes:DataTypes.STRING,
     deletedAt:DataTypes.DATE
   }, {

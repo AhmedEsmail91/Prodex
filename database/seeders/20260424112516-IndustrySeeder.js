@@ -5,7 +5,7 @@ module.exports = {
   async up (queryInterface, Sequelize) {
     await queryInterface.bulkInsert('Industries', [
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0001',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0001',
         name_en: 'Technology',
         name_ar: 'تكنولوجيا',
         description_en: 'Technology companies develop software, hardware, and digital services.',
@@ -14,7 +14,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0002',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0002',
         name_en: 'Healthcare',
         name_ar: 'الرعاية الصحية',
         description_en: 'Healthcare organizations provide medical care, treatment, and wellness services.',
@@ -23,7 +23,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0003',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0003',
         name_en: 'Finance',
         name_ar: 'المالية',
         description_en: 'Finance businesses manage money, investments, lending, and banking services.',
@@ -32,7 +32,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0004',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0004',
         name_en: 'Education',
         name_ar: 'التعليم',
         description_en: 'Education organizations support learning, training, and academic development.',
@@ -41,7 +41,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0005',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0005',
         name_en: 'Manufacturing',
         name_ar: 'التصنيع',
         description_en: 'Manufacturing companies produce goods at scale using industrial processes.',
@@ -50,7 +50,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0006',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0006',
         name_en: 'Retail',
         name_ar: 'التجزئة',
         description_en: 'Retail businesses sell products and services directly to consumers.',
@@ -59,7 +59,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0007',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0007',
         name_en: 'Energy',
         name_ar: 'الطاقة',
         description_en: 'Energy companies generate, distribute, and manage power resources.',
@@ -68,7 +68,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0008',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0008',
         name_en: 'Transportation',
         name_ar: 'النقل',
         description_en: 'Transportation services move people and goods across regions and markets.',
@@ -77,7 +77,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0009',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0009',
         name_en: 'Agriculture',
         name_ar: 'الزراعة',
         description_en: 'Agriculture covers farming, crop production, livestock, and food supply chains.',
@@ -86,7 +86,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0010',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0010',
         name_en: 'Construction',
         name_ar: 'البناء',
         description_en: 'Construction companies build and maintain buildings, infrastructure, and facilities.',
@@ -95,7 +95,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0011',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0011',
         name_en: 'Hospitality',
         name_ar: 'الضيافة',
         description_en: 'Hospitality businesses provide lodging, food, and guest experiences.',
@@ -104,7 +104,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0012',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0012',
         name_en: 'Logistics',
         name_ar: 'اللوجستيات',
         description_en: 'Logistics companies coordinate storage, transportation, and delivery operations.',
@@ -113,7 +113,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0013',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0013',
         name_en: 'Telecommunications',
         name_ar: 'الاتصالات',
         description_en: 'Telecommunications providers offer voice, internet, and network connectivity.',
@@ -122,7 +122,7 @@ module.exports = {
         updatedAt: new Date()
       },
       {
-        id: '7f7c2e6f-5f2e-4d2b-8b87-4b9e1a8f0014',
+        id: '7f7c2e6f5f2e4d2b8b874b9e1a8f0014',
         name_en: 'Real Estate',
         name_ar: 'العقارات',
         description_en: 'Real estate firms develop, buy, sell, and manage properties.',

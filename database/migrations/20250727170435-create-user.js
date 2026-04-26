@@ -35,12 +35,16 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: true, // null for firebase users
       },
-
-      role: {
-        type: Sequelize.ENUM('user', 'admin'),
-        defaultValue: 'user',
+      role_id: {
+        type: Sequelize.UUID,
+        allowNull: false,
+        references: {
+          model: 'Roles',
+          key: 'id',
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
       },
-
       status: {
         type: Sequelize.ENUM('active', 'inactive', 'banned'),
         defaultValue: 'active',

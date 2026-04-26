@@ -1,12 +1,15 @@
 const Joi = require('joi')
+// user registering
 const signupSchemaVal = Joi.object({
     f_name: Joi.string().min(2).max(20).required(),
     l_name: Joi.string().min(2).max(20).required(),
     email: Joi.string().email().required(),
-    role: Joi.string().required(),
-    industry_id: Joi.string().hex().length(24).required(),
+    phone: Joi.string().pattern(/^01[0125][0-9]{8}$/).required(), // Egyptian mobile number pattern ex: 01012345678
+    role: Joi.string().required().valid('company', 'factory'),
+    industry_id: Joi.string().uuid().required(),
     company_size: Joi.string().required(),
     country: Joi.string().required(),
+    coordinates: Joi.string().pattern(/^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/).required(),
     password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).required(),
 })
 const signinSchemaVal = Joi.object({ 

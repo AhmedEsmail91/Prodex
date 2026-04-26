@@ -42,7 +42,7 @@ module.exports=class Templates {
               <td>
                 <img
                   alt=""
-                  src="https://placehold.co/2834x423/png/?text=eBookingCinemaSystem"
+                  src="https://placehold.co/2834x423/png/?text=ProdexCompanyLogo"
                   height="30px"
                 />
               </td>
@@ -257,7 +257,7 @@ module.exports=class Templates {
 
   <tr>
     <td style="background-color:#f9f9f9; padding:20px; text-align:center; font-size:12px; color:#999;">
-      <p>Cinema eBooking System © 2025. All rights reserved.</p>
+      <p>Prodex Company © 2025. All rights reserved.</p>
     </td>
   </tr>
 
@@ -384,7 +384,7 @@ module.exports=class Templates {
 
       <tr>
         <td align="center" style="font-size: 12px; color: #999;">
-          <p>Cinema eBooking System © 2025. All rights reserved.</p>
+          <p>Prodex Company © 2025. All rights reserved.</p>
         </td>
       </tr>
     </table>
