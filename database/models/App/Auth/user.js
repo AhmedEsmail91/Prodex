@@ -15,7 +15,7 @@ module.exports = (sequelize, DataTypes) => {
         as: 'fcm_tokens'
       });
       this.hasMany(models.Reviews, {
-        foreignKey: 'createdBy',
+        foreignKey: 'rater_user_id',
         as: 'reviews'
       });
       // Profile (1-1)

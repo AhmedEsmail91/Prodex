@@ -20,6 +20,25 @@ const sendEmailOTP =async(email,name,otp)=>{
     });
     console.log("Message sent: %s", info.messageId);
 };
+const sendEmailWithInitialPassword =async(email,name,initial_password,login_url)=>{
+    // configure nodemailer transport
+    const transporter = createTransport({
+        service: process.env.Email_service,
+        auth: {
+            user: process.env.Email_user,
+            pass: process.env.Email_password
+        }
+    });
+    // create email options
+    const info=await transporter.sendMail({
+        from: `"Prodex-info"< ${process.env.Email_user} >`,
+        to: email,
+        subject: "Welcome to Prodex!",
+        // text: "Hello world?",
+        html: Templates.emailCreatedTemplate(name, email, initial_password, login_url)
+    });
+    console.log("Message sent: %s", info.messageId);
+};
 const sendTickets =async(email,name,tickets)=>{
     // configure nodemailer transport
     const transporter = createTransport({
@@ -61,5 +80,6 @@ const sendResetPasswordToken =async(email,name,link)=>{
 module.exports= {
     sendEmailOTP,
     sendTickets,
+    sendEmailWithInitialPassword,
     sendResetPasswordToken
 };

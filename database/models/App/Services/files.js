@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
   }
   Files.init({
     name: DataTypes.STRING,
-    url: DataTypes.STRING,
+    key: DataTypes.STRING,
     type: DataTypes.STRING,
     deletedAt: DataTypes.DATE 
   }, {

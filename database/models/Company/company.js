@@ -5,12 +5,16 @@ const {
 module.exports = (sequelize, DataTypes) => {
   class Company extends Model {
     static associate(models) {
-      this.hasMany(models.Reviews, { foreignKey: 'company_id', as: 'reviews' });
       this.belongsTo(models.User, { foreignKey: 'user_id', as: 'user' });
       this.belongsTo(models.Plan, { foreignKey: 'plan_id', as: 'plan' });
       this.hasMany(models.AccessTokens, {
         foreignKey: 'active_company_id',
         as: 'active_sessions',
+      });
+      this.hasMany(models.CompanyReviews, {
+        foreignKey: 'company_id',
+        as: 'reviews',
+        constraints: false
       });
     }
   }

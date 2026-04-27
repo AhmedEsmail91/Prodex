@@ -31,8 +31,14 @@
     "SENT": "OTP has been sent to your email/phone"
   },
   "AUTH": {
+    "ACCOUNT_SUSPENDED": "Account is suspended please contact support",
     "UNAUTHORIZED": "Unauthorized access",
     "ACCESS_DENIED": "Access denied"
+  },
+  "COMPANY": {
+    "NOT_FOUND": "Company not found",
+    "EMAIL_ALREADY_EXISTS": "Company email is already used",
+    "PHONE_ALREADY_EXISTS": "Company phone number is already used"
   },
 
   "INDUSTRY_NOT_FOUND": "Industry not found",

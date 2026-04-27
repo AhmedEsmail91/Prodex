@@ -12,7 +12,7 @@ module.exports = {
       name: {
         type: Sequelize.STRING
       },
-      url: {
+      key: {
         type: Sequelize.STRING
       },
       type: {

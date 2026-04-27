@@ -47,7 +47,10 @@ exports.Auth = class Auth {
       return next();
     }
 
-    return next(new AppError(req.t("AUTH.UNAUTHORIZED"), 401));
+    return res.status(401).json({
+      status: "error",
+      message: req.t("AUTH.UNAUTHORIZED")
+    });
   });
   static allowedToAnd = (...permissions) => {
     return catchError(async (req, res, next) => {
@@ -57,7 +60,10 @@ exports.Auth = class Auth {
           .then(user => user.role.permissions.map(p => p.name)); // get the permissions from the user object from redis or DB
       
       if (!permissions.every(permission => currentUserPermissions?.includes(permission))) {
-        return next(new AppError(req.t("AUTH.ACCESS_DENIED"), 403));
+        return res.status(403).json({
+          status: "error",
+          message: req.t("AUTH.ACCESS_DENIED")
+        });
       }
 
       return next();
@@ -72,7 +78,10 @@ exports.Auth = class Auth {
           .then(user => user.role.permissions.map(p => p.name)); // get the permissions from the user object from redis or DB
       
       if (!permissions.some(permission => currentUserPermissions?.includes(permission))) {
-        return next(new AppError(req.t("AUTH.ACCESS_DENIED"), 403));
+        return res.status(403).json({
+          status: "error",
+          message: req.t("AUTH.ACCESS_DENIED")
+        });
       }
 
       return next();
@@ -85,16 +94,25 @@ exports.Auth = class Auth {
     } = req.auth || {};
 
     if (!userId) {
-      return next(new AppError(req.t("AUTH.UNAUTHORIZED"), 401));
+      return res.status(401).json({
+        status: "error",
+        message: req.t("AUTH.UNAUTHORIZED")
+      });
     }
 
     const user = await getFullUserData(userId);
 
     if (!user) {
-      return next(new AppError("User not found or inactive", 401));
+      return res.status(401).json({
+        status: "error",
+        message: req.t("AUTH.UNAUTHORIZED")
+      });
     }
     if (user.status !== 'active') {
-      return next(new AppError("User is not active please contact support", 403));
+      return res.status(403).json({
+        status: "error",
+        message: req.t("AUTH.ACCOUNT_SUSPENDED")
+      });
     }
 
     req.user = user;

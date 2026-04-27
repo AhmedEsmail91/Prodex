@@ -32,9 +32,15 @@
     "SENT": "تم إرسال رمز التحقق إلى بريدك الإلكتروني/رقم هاتفك"
   },
   "AUTH": {
+    "ACCOUNT_SUSPENDED": "تم توقف الحساب يرجى الاتصال بالدعم",
     "UNAUTHORIZED": "غير مصرح لك",
     "ACCESS_DENIED": "غير مسموح لك"
   },
+    "COMPANY": {
+      "NOT_FOUND": "الشركة غير موجودة",
+      "EMAIL_ALREADY_EXISTS": "البريد الإلكتروني للشركة مستخدم بالفعل",
+      "PHONE_ALREADY_EXISTS": "رقم هاتف الشركة مستخدم بالفعل"
+    },
 
   "INDUSTRY_NOT_FOUND": "المجال غير موجود",
   "INDUSTRY_ALREADY_EXISTS": "المجال موجود بالفعل",

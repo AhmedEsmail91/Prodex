@@ -4,91 +4,162 @@ const {
 const ApiFeatures = require("../../../utils/QueryBuilders/Sequelize_API_Fetchers.js")
 const dataQuery = require("../../../utils/QueryBuilders/dataQuery.js")
 const {
-  User: userModel,
+  User,
   AccessToken,
+  UserProfiles,
+  Company,
+  CompanyReviews,
+  UserAuthProvider,
   Role,
+  Op,
   Permission
 } = require("../../../database/models/index.js")
 const AppError = require("../../../utils/errors/AppError.js");
+const crypto = require("crypto");
+const { send } = require("process");
+const { sendEmailWithInitialPassword } = require("../../services/emails/sender-config/sendEmail.js");
+const { uploadToS3 } = require("../../services/multer/s3Uploader.js");
 
-
-// Add User
-const addUser = catchError(async (req, res, next) => {
+// Add Company
+const addCompany = catchError(async (req, res, next) => {
   const {
-    username,
+    f_name,
+    l_name,
     email,
+    phone,
     password,
-    role_id
+    role,
+    industry_id,
+    company_size,
+    country,
+    coordinates
   } = req.body;
-  // checks if the role exists and if the user exists
-  const existingUser = await userModel.findOne({
+  const existed_user = await User.findOne({
     where: {
       email
     }
   });
-  if (existingUser) {
-    return next(new AppError("User already exists", 400));
+  if (existed_user) {
+    return next(new AppError(req.t("USER.ALREADY_EXISTS"), 400));
   }
-  const existingRole = await Role.findByPk(role_id);
-  if (!existingRole) {
-    return next(new AppError("Role not found", 404));
+  const existedCompany = await Company.findOne({
+    where: {
+      contact_email: email
+    }
+  });
+  if (existedCompany) {
+    return next(new AppError(req.t("COMPANY.EMAIL_ALREADY_EXISTS"), 400));
   }
-  const user = await userModel.create({
-    username,
+  // get the role_id based on the provided role name
+  const role_data = await Role.findOne({
+    where: {
+      name_en: role
+    }
+  });
+  if (role_data === null) {
+    return next(new AppError(req.t("ROLE.NOT_FOUND"), 404));
+  }
+  const role_id = role_data.id;
+  // create the user based on the role and the provided data and setting the email_verified and the phone_verified to false by default
+  const initial_password = crypto.randomBytes(16).toString("base64url"); 
+  const new_user = await User.create({
+    f_name,
+    l_name,
     email,
-    password,
-    role_id
+    phone,
+    password: initial_password,
+    role_id,
+    image: req.file ? req.file.filename : null,
+    status: "inactive",
   });
 
+  // get the logo if found in the request and save on s3 it to the company logos folder and save the filename to the database
+  const profile_pic_file_id=null
+  if (req.file) {
+    const key=await uploadToS3(req.file, 'company/logos');
+    const name=req.file.originalname;
+    const { id } = await Files.create({
+      name,
+      key,
+      type: "image"
+    },{returning: true});
+    profile_pic_file_id = id;
+  }
+  const user_profile = await UserProfiles.create({
+    user_id: new_user.id,
+    country,
+    chat_preferences: {},
+    notifications_preferences: {},
+    profile_pic_file_id
+  });
+  
+  await new_user.update({ password: initial_password });
+  const auth_data = await UserAuthProvider.create({
+    user_id: new_user.id,
+    provider: "local",
+    provider_uid: new_user.id,
+    email_verified: true,
+    phone_verified: true
+  });
+  await Company.create({
+    user_id: new_user.id,
+    industry_id,
+    company_size,
+    contact_email: new_user.email,
+    contact_phone: new_user.phone,
+    coordinates
+  });
+  sendEmailWithInitialPassword(new_user.email, 
+    `${new_user.f_name} ${new_user.l_name}`, 
+    initial_password, 
+    `${process.env.CURRENT_DOMAIN}/auth/sign-in`)
+  
   res.status(201).json({
-    message: "success",
-    user: {
-      name: user.username,
-      email: user.email
-    },
+    message: req.t("http-messages:COMPANY_CREATED"),
+    company: new_user
   });
 });
 
-// Get All Users with filters (paginated, sortable, etc.)
-const getAllUsers = catchError(async (req, res, next) => {
-  const dQuery=new dataQuery();
-  dQuery.include=[
-    {
-      model: Role,
-      attributes: ['name_en','name_ar'],
-      as: 'role',
-      include:[
-        {
-          model: Permission,
-          attributes: ['name','guard_name'],
-          as: 'permissions',
-          through: { attributes: [] }
-        }
-      ]
-    }
-  ]
-  const features = new ApiFeatures(userModel, req.query,dQuery)
+// Get All Companies with filters (paginated, sortable, etc.)
+const getAllCompanies = catchError(async (req, res, next) => {
+  const dQuery = new dataQuery();
+
+  dQuery.include = [
+  {
+    model: CompanyReviews,
+    as: "reviews",
+    required: false,
+    include: [
+      {
+        model: User,
+        as: "rater",
+        attributes: ["id", "f_name", "l_name"]
+      }
+    ]
+  }
+];
+  const features = new ApiFeatures(Company, req.query, dQuery)
     .search()
     .sort()
     .fields()
     .pagination();
 
-  const {
-    data,
-    meta
-  } = await features.execute();
+  const { data, meta } = await features.execute();
 
   if (data.length < 1) {
-    return next(new AppError("No users found", 404));
+    return res.status(404).json({
+      message: "No companies found",
+      data: [],
+      meta,
+    });
   }
 
   res.status(200).json({
     message: "success",
     data,
-    meta
+    meta,
   });
 });
-
 // Get Single User
 const getSingleUser = catchError(async (req, res) => {
   const User = await userModel.findByPk(req.params.id);
@@ -149,8 +220,8 @@ const deleteUser = catchError(async (req, res, next) => {
 });
 
 module.exports = {
-  addUser,
-  getAllUsers,
+  addCompany,
+  getAllCompanies,
   getSingleUser,
   updateUser,
   deleteUser,

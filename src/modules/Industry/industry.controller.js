@@ -13,8 +13,7 @@ const getAllIndustries = catchError(async (req, res, next) => {
   dQuery.include=[
     {
       model: Industry.sequelize.models.Files,
-      as: 'image',
-      attributes: ['id', 'name', 'type', 'url']
+      as: 'image'
     }
   ];
   const features = new ApiFeatures(Industry, req.query,dQuery)
