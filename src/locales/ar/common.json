@@ -98,10 +98,13 @@
   "MESSAGE_NOT_FOUND": "الرسالة غير موجودة",
   "MESSAGE_EMPTY": "لا يمكن إرسال رسالة فارغة",
   "MESSAGE_TOO_LONG": "الرسالة طويلة جدًا",
-
-  "FILE_NOT_FOUND": "الملف غير موجود",
-  "FILE_UPLOAD_FAILED": "فشل رفع الملف",
-  "INVALID_FILE_TYPE": "نوع الملف غير مدعوم",
+  
+  "FILE": {
+    "NOT_FOUND": "الملف غير موجود",
+    "FETCH_ERROR": "حدث خطأ أثناء جلب الملف",
+    "UPLOAD_FAILED": "فشل رفع الملف",
+    "INVALID_TYPE": "نوع الملف غير صحيح"
+  },
 
   "VALIDATION_ERROR": "خطأ في التحقق من البيانات",
   "DATABASE_ERROR": "خطأ في قاعدة البيانات",

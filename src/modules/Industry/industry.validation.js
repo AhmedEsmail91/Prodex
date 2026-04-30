@@ -1,20 +1,27 @@
 const Joi = require('joi');
-
 // Existing schemas...
 
 const createIndustrySchemaVal = Joi.object({
-    username: Joi.string().min(2).max(20).required(),
-    email: Joi.string().email().required(),
-    role_id: Joi.string().uuid().required(),
-    password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).required(),
-    rePassword: Joi.valid(Joi.ref('password')).required()
+    name_en: Joi.string().min(2).max(50).required(),
+    name_ar: Joi.string().min(2).max(50).required(),
+    description_en: Joi.string().max(255),
+    description_ar: Joi.string().max(255),
+    image: Joi.array().items(Joi.object({
+        fieldname: Joi.string().required(),
+        originalname: Joi.string().required(),
+        encoding: Joi.string().required(),
+        mimetype: Joi.string().required(),
+        buffer: Joi.binary().required(),
+        size: Joi.number().required()
+    })).max(1).optional() // Expecting an array of files, but only one file for the image
 });
 
 const updateIndustrySchemaVal = Joi.object({
-    username: Joi.string().min(2).max(20),
-    email: Joi.string().email(),
-    role_id: Joi.string().uuid(),
-    password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/),
+    name_en: Joi.string().min(2).max(50),
+    name_ar: Joi.string().min(2).max(50),
+    description_en: Joi.string().max(255),
+    description_ar: Joi.string().max(255),
+    image:Joi.any().optional()
 }).min(1); // At least one field is required for update
 
 const paramIdSchemaVal = Joi.object({

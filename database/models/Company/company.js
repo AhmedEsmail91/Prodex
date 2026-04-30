@@ -16,6 +16,12 @@ module.exports = (sequelize, DataTypes) => {
         as: 'reviews',
         constraints: false
       });
+      this.hasMany(models.Files, {
+        foreignKey: 'id',
+        sourceKey: 'logo_file_id',
+        as: 'logo',
+        constraints: false
+      });
     }
   }
   Company.init({
@@ -30,6 +36,7 @@ module.exports = (sequelize, DataTypes) => {
     contact_email: DataTypes.STRING,
     contact_phone: DataTypes.STRING,
     plan_id: DataTypes.UUID,
+    logo_file_id: DataTypes.UUID,
     address: DataTypes.STRING,
     coordinates: DataTypes.STRING,
     max_rfq_submissions: DataTypes.INTEGER,

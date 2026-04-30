@@ -8,6 +8,11 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Files.init({
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true
+    },
     name: DataTypes.STRING,
     key: DataTypes.STRING,
     type: DataTypes.STRING,

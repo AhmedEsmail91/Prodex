@@ -27,6 +27,11 @@
   "FACTORY_UPDATED": "Factory updated successfully",
   "FACTORY_DELETED": "Factory deleted successfully",
 
+  "FILE_CREATED": "File created successfully",
+  "FILE_FETCHED": "File retrieved successfully",
+  "FILE_UPDATED": "File updated successfully",
+  "FILE_DELETED": "File deleted successfully",
+
   "COMPANY_CREATED": "Company created successfully",
   "COMPANY_FETCHED": "Company retrieved successfully",
   "COMPANY_UPDATED": "Company updated successfully",

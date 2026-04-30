@@ -30,6 +30,15 @@ module.exports = {
       web_url: {
         type: Sequelize.STRING
       },
+      logo_file_id: {
+        type: Sequelize.UUID,
+        references: {
+          model: 'Files',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
+      },
       contact_email: {
         type: Sequelize.STRING
       },

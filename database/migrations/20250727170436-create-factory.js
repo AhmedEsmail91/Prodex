@@ -48,7 +48,7 @@ module.exports = {
       website: {
         type: Sequelize.STRING
       },
-      logo: {
+      logo_file_id: {
         type: Sequelize.STRING
       },
       banner: {

@@ -12,13 +12,15 @@ const {
   UserAuthProvider,
   Role,
   Op,
+  Files,
   Permission
 } = require("../../../database/models/index.js")
 const AppError = require("../../../utils/errors/AppError.js");
 const crypto = require("crypto");
 const { send } = require("process");
 const { sendEmailWithInitialPassword } = require("../../services/emails/sender-config/sendEmail.js");
-const { uploadToS3 } = require("../../services/multer/s3Uploader.js");
+const { uploadToS3, getFileUrl } = require("../../services/multer/s3Uploader.js");
+const companyRouter = require("./company.routes.js");
 
 // Add Company
 const addCompany = catchError(async (req, res, next) => {
@@ -74,23 +76,22 @@ const addCompany = catchError(async (req, res, next) => {
   });
 
   // get the logo if found in the request and save on s3 it to the company logos folder and save the filename to the database
-  const profile_pic_file_id=null
   if (req.file) {
     const key=await uploadToS3(req.file, 'company/logos');
+    console.log("Uploaded file to S3 with key:", key);
     const name=req.file.originalname;
     const { id } = await Files.create({
       name,
       key,
       type: "image"
     },{returning: true});
-    profile_pic_file_id = id;
+    logo_file_id = id;
   }
   const user_profile = await UserProfiles.create({
     user_id: new_user.id,
     country,
     chat_preferences: {},
-    notifications_preferences: {},
-    profile_pic_file_id
+    notifications_preferences: {}
   });
   
   await new_user.update({ password: initial_password });
@@ -101,13 +102,14 @@ const addCompany = catchError(async (req, res, next) => {
     email_verified: true,
     phone_verified: true
   });
-  await Company.create({
+  const new_company = await Company.create({
     user_id: new_user.id,
     industry_id,
     company_size,
     contact_email: new_user.email,
     contact_phone: new_user.phone,
-    coordinates
+    coordinates,
+    logo_file_id: req.file ? logo_file_id : null
   });
   sendEmailWithInitialPassword(new_user.email, 
     `${new_user.f_name} ${new_user.l_name}`, 
@@ -116,7 +118,7 @@ const addCompany = catchError(async (req, res, next) => {
   
   res.status(201).json({
     message: req.t("http-messages:COMPANY_CREATED"),
-    company: new_user
+    company: {new_user, new_company}
   });
 });
 
@@ -125,27 +127,32 @@ const getAllCompanies = catchError(async (req, res, next) => {
   const dQuery = new dataQuery();
 
   dQuery.include = [
-  {
-    model: CompanyReviews,
-    as: "reviews",
-    required: false,
-    include: [
-      {
-        model: User,
-        as: "rater",
-        attributes: ["id", "f_name", "l_name"]
-      }
-    ]
-  }
-];
+    {
+      model: CompanyReviews,
+      as: "reviews",
+      required: false,
+      include: [
+        {
+          model: User,
+          as: "rater",
+          attributes: ["id", "f_name", "l_name"]
+        }
+      ]
+    },
+    {
+      model: Files,
+      as: "logo",
+      // required: false
+    }
+  ];
+    
   const features = new ApiFeatures(Company, req.query, dQuery)
     .search()
     .sort()
     .fields()
     .pagination();
 
-  const { data, meta } = await features.execute();
-
+  let { data, meta } = await features.execute();
   if (data.length < 1) {
     return res.status(404).json({
       message: "No companies found",

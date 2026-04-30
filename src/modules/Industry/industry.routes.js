@@ -4,6 +4,7 @@ const validation = require("../../middlewares/validation");
 const industryVal = require("./industry.validation");
 const industry_controller = require('./industry.controller');
 const {Auth} = require("../../middlewares/auth");
+const { uploadSingleFile, uploadArrayOfFiles, uploadFields } = require("../../services/multer/Uploadfile(s).js");
 const industry_router = express.Router();
 
 /**
@@ -14,6 +15,12 @@ const industry_router = express.Router();
 industry_router.route('/')
     .get(
         industry_controller.getAllIndustries // Controller to fetch all industries
+    )
+    .post(
+        // Auth.Authenticate, // Authenticate the user
+        uploadFields([{ name: 'image', maxCount: 1 }]), // Handle logo upload
+        validation(industryVal.createIndustrySchemaVal), // Validate request body
+        industry_controller.createIndustry // Controller to create a new industry
     );
 
 /**

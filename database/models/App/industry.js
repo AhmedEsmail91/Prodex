@@ -16,6 +16,11 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Industry.init({
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true
+    },
     name_en:DataTypes.STRING,
     name_ar:DataTypes.STRING,
     description_en:DataTypes.STRING,

@@ -1,5 +1,5 @@
 const Joi = require('joi');
-
+const {singleImageVal}=require('../../../utils/image.validation');
 // Existing schemas...
 
 const createCompanySchemaVal = Joi.object({
@@ -13,6 +13,7 @@ const createCompanySchemaVal = Joi.object({
     country: Joi.string().required(),
     coordinates: Joi.string().pattern(/^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/).required(),
     password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).required(),
+    logo: singleImageVal // This will be handled by multer, so allow multer file metadata fields
 });
 
 const updateCompanySchemaVal = Joi.object({

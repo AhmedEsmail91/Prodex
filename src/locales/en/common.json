@@ -98,9 +98,12 @@
   "MESSAGE_EMPTY": "Message cannot be empty",
   "MESSAGE_TOO_LONG": "Message is too long",
 
-  "FILE_NOT_FOUND": "File not found",
-  "FILE_UPLOAD_FAILED": "File upload failed",
-  "INVALID_FILE_TYPE": "Invalid file type",
+  "FILE": {
+    "NOT_FOUND": "File not found",
+    "FETCH_ERROR": "Error fetching file",
+    "UPLOAD_FAILED": "File upload failed",
+    "INVALID_TYPE": "Invalid file type"
+  },
 
   "VALIDATION_ERROR": "Validation error",
   "DATABASE_ERROR": "Database error",

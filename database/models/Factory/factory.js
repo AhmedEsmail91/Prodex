@@ -24,7 +24,7 @@ module.exports = (sequelize, DataTypes) => {
     contact_phone: DataTypes.STRING,
     gallery: DataTypes.ARRAY(DataTypes.STRING), // some images for the factory that shows in the factory details page
     website: DataTypes.STRING,
-    logo: DataTypes.UUID,
+    logo_file_id: DataTypes.UUID,
     banner: DataTypes.UUID,
     user_id: DataTypes.UUID,
     status: {type: DataTypes.ENUM('pending','verified','suspended'), defaultValue: 'pending'},

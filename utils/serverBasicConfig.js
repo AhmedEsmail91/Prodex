@@ -6,7 +6,7 @@ const multer = require('multer');
 const bodyParser = require('body-parser');
 module.exports = (app) => {
     app.use(express.json());
-    app.use(bodyParser.urlencoded({ extended: false }));
+    app.use(bodyParser.urlencoded({ extended: true }));
     app.use(cors({
         origin: '*',
         // methods: 'GET, POST, PUT, DELETE, OPTIONS',

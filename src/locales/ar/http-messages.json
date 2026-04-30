@@ -26,6 +26,11 @@
   "FACTORY_UPDATED": "تم تحديث المصنع بنجاح",
   "FACTORY_DELETED": "تم حذف المصنع بنجاح",
 
+  "FILE_CREATED": "تم إنشاء الملف بنجاح",
+  "FILE_FETCHED": "تم جلب الملف بنجاح",
+  "FILE_UPDATED": "تم تحديث الملف بنجاح",
+  "FILE_DELETED": "تم حذف الملف بنجاح",
+
   "COMPANY_CREATED": "تم إنشاء الشركة بنجاح",
   "COMPANY_FETCHED": "تم جلب بيانات الشركة بنجاح",
   "COMPANY_UPDATED": "تم تحديث الشركة بنجاح",

@@ -15,13 +15,13 @@ const companyRouter = express.Router();
  */
 companyRouter.route('/')
     .post(
-        Auth.Authenticate, // Authenticate the user
-        uploadSingleFile('logo', 'company/logos', 'image'), // Handle logo upload
+        // Auth.Authenticate, // Authenticate the user
+        uploadSingleFile('logo', 'image'), // Handle logo upload
         validation(companyVal.createCompanySchemaVal), // Validate request body
         companyController.addCompany // Controller to handle company creation
     )
     .get(
-        Auth.Authenticate, // Authenticate the user
+        // Auth.Authenticate, // Authenticate the user
         companyController.getAllCompanies // Controller to fetch all companies
     );
 
