@@ -44,7 +44,7 @@ async function sendOTP(mobile, otp) {
         };
 
         const message = responseMessages[responseData.Code] || "Unknown response code";
-        console.log('SMS Misr Response:', message);
+        console.log('SMS Misr Response:', message,responseData.Code);
 
         return {
             code: responseData.Code,

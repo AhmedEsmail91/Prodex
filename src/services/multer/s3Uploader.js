@@ -1,8 +1,10 @@
 const { PutObjectCommand } = require("@aws-sdk/client-s3");
 const s3 = require("../../../config/s3"); // your S3Client file
 const {Files} = require("../../../database/models"); // Sequelize model for files
-const uploadToS3 = async (file, folderPath = "") => {
-  const fileExt = file.originalname.split(".").pop();
+const uploadToS3 = async (file, folderPath = "",fileExt="") => {
+  if(!fileExt){
+    fileExt = file.originalname.split(".").pop();
+  }
   const key = `${folderPath}/${Date.now()}-${Math.round(
     Math.random() * 1e9
   )}.${fileExt}`;

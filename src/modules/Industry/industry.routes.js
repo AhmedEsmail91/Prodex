@@ -26,7 +26,7 @@ industry_router.route('/')
 /**
  * Route: /:id
  * Description: Get, update, or delete an industry by ID
- * Methods: GET, PUT, DELETE
+ * Methods: GET, PATCH, DELETE
  */
 industry_router.route('/:id')
     .get(
@@ -34,15 +34,15 @@ industry_router.route('/:id')
         validation(industryVal.paramIdSchemaVal), // Validate ID parameter
         industry_controller.getSingleIndustry // Controller to fetch a single industry
     )
-    // .put(
-    //     //authMiddleware.Authenticate, // Authenticate the user
-    //     validation(industryVal.updateIndustrySchemaVal), // Validate request body
-    //     industry_controller.updateIndustry // Controller to update industry details
-    // )
-    // .delete(
-    //     //authMiddleware.Authenticate, // Authenticate the user
-    //     validation(industryVal.paramIdSchemaVal), // Validate ID parameter
-    //     industry_controller.deleteIndustry // Controller to delete a industry
-    // );
+    .patch(
+        //authMiddleware.Authenticate, // Authenticate the user
+        validation(industryVal.updateIndustrySchemaVal), // Validate request body
+        industry_controller.updateIndustry // Controller to update industry details
+    )
+    .delete(
+        //authMiddleware.Authenticate, // Authenticate the user
+        validation(industryVal.paramIdSchemaVal), // Validate ID parameter
+        industry_controller.deleteIndustry // Controller to delete a industry
+    );
 
 module.exports = industry_router;

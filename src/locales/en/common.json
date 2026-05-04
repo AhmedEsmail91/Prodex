@@ -28,19 +28,40 @@
   "OTP":{
     "INVALID": "Invalid OTP",
     "EXPIRED": "OTP has expired",
-    "SENT": "OTP has been sent to your email/phone"
+    "SENT": "OTP has been sent to your email/phone",
+    "VERIFIED": "OTP verified successfully"
   },
   "AUTH": {
     "ACCOUNT_SUSPENDED": "Account is suspended please contact support",
     "UNAUTHORIZED": "Unauthorized access",
-    "ACCESS_DENIED": "Access denied"
+    "ACCESS_DENIED": "Access denied",
+    "MISSING": "Authentication token is missing",
+    "SYNC_SUCCESS": "User data synchronized successfully"
   },
+
+  "VERIFICATION": {
+    "EMAIL_SENT": "Verification email sent",
+    "EMAIL_VERIFIED": "Email verified successfully",
+    "EMAIL_ALREADY_VERIFIED": "Email is already verified",
+    "PHONE_SENT": "Verification SMS sent",
+    "PHONE_VERIFIED": "Phone number verified successfully",
+    "PHONE_ALREADY_VERIFIED": "Phone number is already verified",
+    "PHONE_FAILED": "Your phone number is not verified. Please verify your phone number to proceed.",
+    "EMAIL_FAILED": "Your email is not verified. Please verify your email to proceed."
+    },
+  
+  "PROFILE": {
+    "NOT_FOUND": "Profile not found",
+    "UPDATED": "Profile updated successfully",
+    "INVALID_DATA": "Invalid profile data"
+  },
+
   "COMPANY": {
     "NOT_FOUND": "Company not found",
     "EMAIL_ALREADY_EXISTS": "Company email is already used",
     "PHONE_ALREADY_EXISTS": "Company phone number is already used"
   },
-
+  
   "INDUSTRY_NOT_FOUND": "Industry not found",
   "INDUSTRY_ALREADY_EXISTS": "Industry already exists",
 

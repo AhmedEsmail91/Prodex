@@ -22,8 +22,8 @@ const changePasswordSchemaVal = Joi.object({
     rePassword: Joi.valid(Joi.ref('password')).required(),
 })
 const OTPScehma = Joi.object({
-    otp: Joi.string().length(6).required(),
-    email: Joi.string().email().required(),
+    type: Joi.string().valid('email', 'phone').required(),
+    otp: Joi.string().length(6).required()
 })
 const resetPasswordRequestVal=Joi.object({
     email: Joi.string().email().required(),

@@ -44,9 +44,15 @@ module.exports = (sequelize, DataTypes) => {
         as: 'sessions',
         onDelete: 'CASCADE',
       });
+
       this.belongsTo(models.Role, {
         foreignKey: 'role_id',
         as: 'role'
+      });
+      
+      this.hasMany(models.UserAuthProvider, {
+        foreignKey: 'user_id',
+        as: 'auth_provider'
       });
     }
   }

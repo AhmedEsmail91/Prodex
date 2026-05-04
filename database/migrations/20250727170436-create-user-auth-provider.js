@@ -24,7 +24,10 @@ module.exports = {
         type: Sequelize.ENUM('local', 'firebase'),
         allowNull: false,
       },
-
+      firebase_provider:{
+        type: Sequelize.STRING,
+        allowNull: true,
+      },
       provider_uid: {
         type: Sequelize.STRING,
         allowNull: false,

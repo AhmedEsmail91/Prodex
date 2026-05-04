@@ -103,7 +103,7 @@ const deleteIndustry = catchError(async (req, res, next) => {
   const { id } = req.params;
   const industry = await Industry.findOne({ where: { id } });
   if (!industry) {
-    return next(new AppError(req.t("http-messages:ERROR.INDUSTRY_NOT_FOUND"), 404));
+    return next(new AppError(req.t("INDUSTRY_NOT_FOUND"), 404));
   }
   await industry.destroy();
   res.status(200).json({ message: req.t("http-messages:INDUSTRY_DELETED"), data: industry });

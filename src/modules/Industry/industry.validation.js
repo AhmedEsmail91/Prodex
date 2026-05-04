@@ -21,7 +21,14 @@ const updateIndustrySchemaVal = Joi.object({
     name_ar: Joi.string().min(2).max(50),
     description_en: Joi.string().max(255),
     description_ar: Joi.string().max(255),
-    image:Joi.any().optional()
+    image: Joi.array().items(Joi.object({
+        fieldname: Joi.string().required(),
+        originalname: Joi.string().required(),
+        encoding: Joi.string().required(),
+        mimetype: Joi.string().required(),
+        buffer: Joi.binary().required(),
+        size: Joi.number().required()
+    })).max(1).optional()
 }).min(1); // At least one field is required for update
 
 const paramIdSchemaVal = Joi.object({
