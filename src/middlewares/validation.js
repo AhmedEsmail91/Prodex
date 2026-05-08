@@ -15,9 +15,9 @@ const validation=(schema)=>{
     }
     else{
         filter={...req.body,...req.params,...req.query};
-        //console.log({file:true,fields:filter})
+        
     }
-    
+    // console.log({file:true,fields:filter})
     const {error} = await schema.validate(filter, { abortEarly: false });
 
     if (error) {

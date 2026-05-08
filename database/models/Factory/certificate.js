@@ -8,6 +8,12 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Certificate.init({
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    factory_id: DataTypes.UUID,
     title: DataTypes.STRING,
     description: DataTypes.STRING,
     attachment: DataTypes.UUID,

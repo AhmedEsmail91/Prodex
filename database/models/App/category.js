@@ -13,9 +13,18 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'parent_id',
         as: 'subcategories'
       });
+      this.belongsTo(models.Files, {
+      foreignKey: 'image_id',
+      as: 'image'
+    });
     }
   }
   Category.init({
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true
+    },
     name_en:DataTypes.STRING,
     name_ar:DataTypes.STRING,
     description_en:DataTypes.STRING,

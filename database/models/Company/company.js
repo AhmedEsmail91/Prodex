@@ -32,6 +32,7 @@ module.exports = (sequelize, DataTypes) => {
     },
     user_id: DataTypes.UUID,
     web_url: DataTypes.STRING,
+    company_size: DataTypes.STRING,
     industry_id: DataTypes.UUID,
     contact_email: DataTypes.STRING,
     contact_phone: DataTypes.STRING,

@@ -1,5 +1,5 @@
 const {catchError} = require('../../../utils/errors/catchError');
-const {Permission,Role,RolePermission,userModel}= require('./../../../database/models/index.js');
+const {Permission,Role,RolePermission,User:userModel}= require('./../../../database/models/index.js');
 const ApiFeatures= require('../../../utils/QueryBuilders/Sequelize_API_Fetchers.js');
 const { Op } = require('sequelize');
 const AppError = require('../../../utils/errors/AppError.js');
@@ -110,11 +110,12 @@ const deleteRole = catchError(async (req, res, next) => {
     }
     // Check if role has associated users
     const associatedUsers = await userModel.findAll({ where: { role_id: id } });
+    console.log("Associated users with role:", associatedUsers.length);
     if (associatedUsers.length > 0) {
-        return next(new AppError(400, req.t('ROLE.HAS_ASSOCIATED_USERS')));
+        return next(new AppError(req.t('ROLE.HAS_ASSOCIATED_USERS'),400));
     }
     await role.destroy();
-    res.status(200).json({ success: true, message: req.t('http-massages:ROLE.DELETED_SUCCESSFULLY') });
+    res.status(200).json({ success: true, message: req.t('http-messages:ROLE.DELETED_SUCCESSFULLY') });
 });
 const forcedDeleteRole = catchError(async (req, res, next) => {
     const { id } = req.params;
@@ -125,12 +126,12 @@ const forcedDeleteRole = catchError(async (req, res, next) => {
     // Check if role has associated users
     const associatedUsers = await userModel.findAll({ where: { role_id: id } });
     if (associatedUsers.length > 0) {
-        associatedUsers.forEach(async (user) => {
-            await user.update({ role_id: null , status: 'inactive' }); // Set role_id to null and status to inactive
-        });
+        for (const user of associatedUsers) {
+            await user.update({ role_id: null, status: "inactive" });
+        }
     }
     await role.destroy();
-    res.status(200).json({ success: true, message: 'Role deleted successfully & users updated to be inactive    ' });
+    res.status(200).json({ success: true, message: 'Role deleted successfully & users updated to be inactive.' });
 });
 const getRoleById = catchError(async (req, res, next) => {
     const { id } = req.params;

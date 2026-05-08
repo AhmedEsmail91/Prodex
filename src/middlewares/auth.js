@@ -8,7 +8,7 @@ const {catchError} = require("./../../utils/errors/catchError");
 const AppError = require("./../../utils/errors/AppError");
 const redisClient = require("../../config/redis.js");
 
-exports.getFullUserData = async (user_id) => {
+const getFullUserData = async (user_id) => {
   const user = await User.findByPk(user_id, {
     include: [{
       model: Role,
@@ -84,6 +84,18 @@ exports.Auth = class Auth {
         });
       }
 
+      return next();
+    });
+  };
+  static allowedToRole = (...roles) => {
+    return catchError(async (req, res, next) => {
+      const user = await getFullUserData(req.auth.user_id);
+      if (!roles.includes(user.role.name_en)) {
+        return res.status(403).json({
+          status: "error",
+          message: req.t("AUTH.ACCESS_DENIED")
+        });
+      }
       return next();
     });
   };

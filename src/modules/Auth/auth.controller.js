@@ -8,19 +8,20 @@ const redisClient=require("../../../config/redis");
 const admin=require("../../../config/firebase");
 const sendOTP = require("../../services/SMS/sendOTPMISR.js");
 const { sendEmailOTP } = require("../../services/emails/sender-config/sendEmail.js");
+const axios = require("axios");
+const { v4: uuidv4 } = require("uuid");
+const { uploadToS3 } = require("../../services/multer/s3Uploader.js");
+
 // SIGNIN
 const signin = catchError(async (req, res, next) => {
     
     // Validate email and password presence
-    const { email, password } = req.body;
-    if (!email || !password) {
-        return next(new AppError("Email and password are required", 400));
-    }
+    const { phone, password } = req.body;
 
     // Find user by email
     const user = await User.findOne({
         where: {
-            email
+            phone
         },
         include: [{
             model: Role,
@@ -39,14 +40,15 @@ const signin = catchError(async (req, res, next) => {
         }]
     });
     if (!user) {
-        return next(new AppError("Invalid email or password", 401));
+        return next(new AppError("Invalid phone or password", 401));
     }
 
     // Check password validity
     const isPasswordValid = bcrypt.compareSync(password, user.password);
     if (!isPasswordValid) {
-        return next(new AppError("Invalid email or password", 401));
+        return next(new AppError("Invalid phone or password", 401));
     }
+    // res.json({data:user.auth_provider});
     if(!user.auth_provider.email_verified){
         return next(new AppError(req.t("VERIFICATION.EMAIL_NOT_VERIFIED"), 403));
     }
@@ -58,7 +60,7 @@ const signin = catchError(async (req, res, next) => {
     // Generate JWT token
     const secret = Buffer.from(process.env.JWT_SECRET_KEY, 'base64');
     const token = jwt.sign(
-        {user_id: user.id,
+        {   user_id: user.id,
             role_id: user.role_id,
             f_name: user.f_name,
             l_name: user.l_name,
@@ -72,7 +74,7 @@ const signin = catchError(async (req, res, next) => {
     );
     res.status(200).json({ message: req.t("USER.LOGGED_IN"), token });
 });
-
+// local signup for company and factory
 const signup=catchError(async (req, res, next) => {
     const {
         f_name,
@@ -189,11 +191,11 @@ const signup=catchError(async (req, res, next) => {
         verification_required: true
     });
 });
-
+// OTP verification for both email and phone
 const verifyOTP=catchError(async(req,res,next)=>{
     
-    const {otp,type}=req.body;
-    
+    const {otp}=req.body;
+    const {type}=req.query;
     const auth=req.auth
     const user=await User.findOne({where:{email: auth.email}});
     if(!user){
@@ -206,9 +208,9 @@ const verifyOTP=catchError(async(req,res,next)=>{
             otp,
             type,
             status: 'active',
-            // expiry: {
-            //     [Op.gt]: new Date()
-            // }
+            expiry: {
+                [Op.gt]: new Date()
+            }
         }
     });
     if(!otp_record){
@@ -224,11 +226,7 @@ const verifyOTP=catchError(async(req,res,next)=>{
     
     res.status(200).json({message:req.t("OTP.VERIFIED_SUCCESSFULLY")});
 });
-
-const axios = require("axios");
-const { v4: uuidv4 } = require("uuid");
-const { uploadToS3 } = require("../../services/multer/s3Uploader.js");
-
+// Sync Firebase user (Google/Apple) with our system
 const syncAuthUser = catchError(async (req, res, next) => {
     const token = req.headers.authorization?.split("Bearer ")[1];
     // get country from body for profile creation/updating
@@ -251,7 +249,7 @@ const syncAuthUser = catchError(async (req, res, next) => {
 
     const firebase_provider = firebase?.sign_in_provider; // google.com / apple.com
     const role = req.query.role;
-    console.log(JSON.stringify(req.body),JSON.stringify(req.query))
+    
 
     // 2) validate role
     const role_data = await Role.findOne({ where: { name_en: role } });
@@ -280,15 +278,44 @@ const syncAuthUser = catchError(async (req, res, next) => {
         defaults: userDefaults
     });
 
-    // update missing fields if user already exists
+    // 4.1 update missing fields if user already exists
     if (!createdUser) {
         await user.update({
             f_name: user.f_name || f_name,
             l_name: user.l_name || l_name,
-            role_id: user.role_id || role_id
+            phone: user.phone || phone || null,
+            role_id: user.role_id || role_id,
         });
     }
-
+    // 4.2 create company or factory record if not exists based on the role
+    // *for sync auth we can set default values for industry and company size,
+    // *and allow them to update later from their profile
+    // this triggers if only there's no company/factory record for the user, meaning it's the first time they login/signup with sync auth, after that they should update their profile to add the missing data
+    if(role==="company"){
+        // if found user but no company record, create it with default values but if company record exists just update the contact email and phone if not exists
+        await Company.findOrCreate({
+            where: { user_id: user.id },
+            defaults: {
+                user_id: user.id,
+                industry_id: null,
+                company_size: null,
+                contact_email: user.email,
+                contact_phone: user.phone,
+            }
+        });
+    } else if(role==="factory"){
+        await Factory.findOrCreate({
+            where: { user_id: user.id },
+            defaults: {
+                user_id: user.id,
+                industry_id: null,
+                factory_size: null,
+                status: 'suspended',
+                contact_email: user.email,
+                contact_phone: user.phone,
+            }
+        });
+    }
     // 5) create user profile if not exists
     const [profile] = await UserProfiles.findOrCreate({
         where: { user_id: user.id },
@@ -325,34 +352,33 @@ const syncAuthUser = catchError(async (req, res, next) => {
     });
 
     // 7) profile picture handling (only once)
-    if (picture && !profile.profile_pic_file_id) {
-        try {
-            const response = await axios.get(picture, { responseType: "arraybuffer" });
-            const fileName = `${uuidv4()}.jpg`; // you can extract extension from content-type if needed
-            const contentType = response.headers["content-type"] || "image/jpeg";
-            // file extension can be determined from content-type if needed, for now we assume jpg
-            const fileExt= contentType.split("/").pop() || "jpg";
-            // uploadBufferToS3 must be implemented by you
-            const key = await uploadToS3(response.data, "users/profile_pics", fileExt);
+    if (picture && !profile.profile_pic_file_id) { 
+        // fetch the picture as a buffer and upload to S3, then save the file record and associate with profile
+        const response = await axios.get(picture, { responseType: "arraybuffer" });
+        const fileName = `${uuidv4()}.jpg`; // you can extract extension from content-type if needed
+        const contentType = response.headers["content-type"] || "image/jpeg";
+        // file extension can be determined from content-type if needed, for now we assume jpg
+        const fileExt= contentType.split("/").pop() || "jpg";
+        // uploadBufferToS3 must be implemented by you
+        const key = await uploadToS3(response.data, "users/profile_pics", fileExt);
 
-            const fileRecord = await Files.create({
-                name: fileName,
-                key,
-                type: contentType,
-            }, { returning: true });
+        const fileRecord = await Files.create({
+            name: fileName,
+            key,
+            type: contentType,
+        }, { returning: true });
 
-            await profile.update({
-                profile_pic_file_id: fileRecord.id
-            });
-        } catch (err) {
-            console.error("Profile pic upload failed:", err.message);
-        }
+        await profile.update({
+            profile_pic_file_id: fileRecord.id
+        });
     }
 
     // 8) OTP Logic
     // google/apple -> email is usually verified, phone is never verified
+    const expireMinutes = parseInt(process.env.OTP_EXPIRE_TIME || "10");
+
     const otps = {
-        expiry: new Date(Date.now() + (parseInt(process.env.OTP_EXPIRE_TIME) || 10 * 60 * 1000))
+    expiry: new Date(Date.now() + expireMinutes * 60 * 1000)
     };
 
     const otpRecords = [];
@@ -382,7 +408,8 @@ const syncAuthUser = catchError(async (req, res, next) => {
             type: "phone"
         });
     }
-
+    user.last_login_at = new Date();
+    await user.save();
     // expire old OTPs
     await Otp.update(
         { status: "inactive" },

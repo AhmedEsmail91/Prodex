@@ -31,12 +31,12 @@ const updateIndustrySchemaVal = Joi.object({
     })).max(1).optional()
 }).min(1); // At least one field is required for update
 
-const paramIdSchemaVal = Joi.object({
+const param_id_schema_val = Joi.object({
     id: Joi.string().uuid().required(), 
 });
 
 module.exports = {
     createIndustrySchemaVal,
     updateIndustrySchemaVal,
-    paramIdSchemaVal,
+    param_id_schema_val,
 };

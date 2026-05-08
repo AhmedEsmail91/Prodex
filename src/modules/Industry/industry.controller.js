@@ -38,7 +38,7 @@ const getSingleIndustry = catchError(async (req, res, next) => {
     ]
   });
   if (!industry) {
-    return next(new AppError(req.t("http-messages:ERROR.INDUSTRY_NOT_FOUND"), 404));
+    return next(new AppError(req.t("INDUSTRY_NOT_FOUND"), 404));
   }
   res.status(200).json({ message: req.t("http-messages:INDUSTRY_FETCHED"), data: industry });
 });
@@ -74,7 +74,7 @@ const updateIndustry = catchError(async (req, res, next) => {
 
   const industry = await Industry.findOne({ where: { id } });
   if (!industry) {
-    return next(new AppError(req.t("http-messages:ERROR.INDUSTRY_NOT_FOUND"), 404));
+    return next(new AppError(req.t("INDUSTRY_NOT_FOUND"), 404));
   }
   if(req.files && req.files.image && req.files.image.length > 0){
     const key=await uploadToS3(req.files.image[0], 'industry/image');

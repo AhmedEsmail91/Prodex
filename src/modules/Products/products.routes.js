@@ -31,7 +31,7 @@ userRouter.route('/')
 userRouter.route('/:id')
     .get(
         //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.paramIdSchemaVal), // Validate ID parameter
+        validation(userVal.param_id_schema_val), // Validate ID parameter
         userController.getSingleUser // Controller to fetch a single user
     )
     .put(
@@ -41,7 +41,7 @@ userRouter.route('/:id')
     )
     .delete(
         //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.paramIdSchemaVal), // Validate ID parameter
+        validation(userVal.param_id_schema_val), // Validate ID parameter
         userController.deleteUser // Controller to delete a user
     );
 

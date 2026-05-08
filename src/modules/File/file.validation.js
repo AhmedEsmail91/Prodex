@@ -1,10 +1,10 @@
 const Joi = require('joi');
 
 
-const paramIdSchemaVal = Joi.object({
+const param_id_schema_val = Joi.object({
     key: Joi.string().required(),
 });
 
 module.exports = {
-    paramIdSchemaVal
+    param_id_schema_val
 };

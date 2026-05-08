@@ -13,8 +13,8 @@ const signupSchemaVal = Joi.object({
     password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).required(),
 })
 const signinSchemaVal = Joi.object({ 
-    email: Joi.string().email().required(),
-    password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/),
+    phone: Joi.string().pattern(/^01[0125][0-9]{8}$/).required(), // Egyptian mobile number pattern ex: 01012345678
+    password: Joi.string().required(),
 })
 
 const changePasswordSchemaVal = Joi.object({
@@ -33,7 +33,11 @@ const resetUserPasswordVal=Joi.object({
     rePassword: Joi.valid(Joi.ref('password')).required(),
     token: Joi.string().required()
 })
-
+const syncAuthUserVal=Joi.object({
+    phone: Joi.string().pattern(/^01[0125][0-9]{8}$/).required(), // Egyptian mobile number pattern ex: 01012345678
+    country: Joi.string().required(),
+    role: Joi.string().required().valid('company', 'factory'),
+})
 
 
 module.exports= {
@@ -42,5 +46,6 @@ module.exports= {
     changePasswordSchemaVal,
     OTPScehma,
     resetPasswordRequestVal,
-    resetUserPasswordVal
+    resetUserPasswordVal,
+    syncAuthUserVal
 }

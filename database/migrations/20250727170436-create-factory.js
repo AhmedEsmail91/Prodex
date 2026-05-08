@@ -45,14 +45,26 @@ module.exports = {
       gallery: {
         type: Sequelize.ARRAY(Sequelize.STRING)
       },
-      website: {
+      web_url: {
         type: Sequelize.STRING
       },
       logo_file_id: {
-        type: Sequelize.STRING
+        type: Sequelize.UUID,
+        references: {
+          model: 'Files',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
       },
       banner: {
-        type: Sequelize.STRING
+        type: Sequelize.UUID,
+        references: {
+          model: 'Files',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
       },
       user_id: {
         type: Sequelize.UUID,

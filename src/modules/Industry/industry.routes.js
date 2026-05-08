@@ -6,7 +6,7 @@ const industry_controller = require('./industry.controller');
 const {Auth} = require("../../middlewares/auth");
 const { uploadSingleFile, uploadArrayOfFiles, uploadFields } = require("../../services/multer/Uploadfile(s).js");
 const industry_router = express.Router();
-
+const categoryRouter = require("../Category/category.routes.js");
 /**
  * Route: /
  * Description: Create a new industry or get all industries
@@ -28,10 +28,11 @@ industry_router.route('/')
  * Description: Get, update, or delete an industry by ID
  * Methods: GET, PATCH, DELETE
  */
+industry_router.use("/:industry_id/categories", categoryRouter); // Mount category routes under /industry/:id/categories
 industry_router.route('/:id')
     .get(
         //authMiddleware.Authenticate, // Authenticate the user
-        validation(industryVal.paramIdSchemaVal), // Validate ID parameter
+        validation(industryVal.param_id_schema_val), // Validate ID parameter
         industry_controller.getSingleIndustry // Controller to fetch a single industry
     )
     .patch(
@@ -41,7 +42,7 @@ industry_router.route('/:id')
     )
     .delete(
         //authMiddleware.Authenticate, // Authenticate the user
-        validation(industryVal.paramIdSchemaVal), // Validate ID parameter
+        validation(industryVal.param_id_schema_val), // Validate ID parameter
         industry_controller.deleteIndustry // Controller to delete a industry
     );
 

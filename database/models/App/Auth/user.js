@@ -50,7 +50,7 @@ module.exports = (sequelize, DataTypes) => {
         as: 'role'
       });
       
-      this.hasMany(models.UserAuthProvider, {
+      this.hasOne(models.UserAuthProvider, {
         foreignKey: 'user_id',
         as: 'auth_provider'
       });

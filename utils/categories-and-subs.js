@@ -1,4 +1,4 @@
-const categories = [
+exports.categories = [
   // =========================
   // Technology (0001)
   // =========================
@@ -685,9 +685,3 @@ const categories = [
     deletedAt: null
   }
 ];
-
-exports.categories = categories.map((category) => ({
-  ...category,
-  id: category.id.replace(/[^a-fA-F0-9]/g, ""),
-  parent_id: category.parent_id ? category.parent_id.replace(/[^a-fA-F0-9]/g, "") : null
-}));

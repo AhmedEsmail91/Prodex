@@ -33,7 +33,7 @@ companyRouter.route('/')
 // companyRouter.route('/:id')
 //     .get(
 //         //Auth.Authenticate, // Authenticate the user
-//         validation(companyVal.paramIdSchemaVal), // Validate ID parameter
+//         validation(companyVal.param_id_schema_val), // Validate ID parameter
 //         companyController.getSingleCompany // Controller to fetch a single company
 //     )
 //     .put(
@@ -43,7 +43,7 @@ companyRouter.route('/')
 //     )
 //     .delete(
 //         //Auth.Authenticate, // Authenticate the user
-//         validation(companyVal.paramIdSchemaVal), // Validate ID parameter
+//         validation(companyVal.param_id_schema_val), // Validate ID parameter
 //         companyController.deleteCompany // Controller to delete a company
 //     );
 

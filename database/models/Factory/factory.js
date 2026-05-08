@@ -14,6 +14,11 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Factory.init({
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
     name_en: DataTypes.STRING,
     name_ar: DataTypes.STRING,
     info_en: DataTypes.JSONB,
@@ -23,7 +28,7 @@ module.exports = (sequelize, DataTypes) => {
     contact_email: DataTypes.STRING,
     contact_phone: DataTypes.STRING,
     gallery: DataTypes.ARRAY(DataTypes.STRING), // some images for the factory that shows in the factory details page
-    website: DataTypes.STRING,
+    web_url: DataTypes.STRING,
     logo_file_id: DataTypes.UUID,
     banner: DataTypes.UUID,
     user_id: DataTypes.UUID,

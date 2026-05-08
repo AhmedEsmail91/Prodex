@@ -30,6 +30,9 @@ module.exports = {
       web_url: {
         type: Sequelize.STRING
       },
+      company_size: {
+        type: Sequelize.STRING
+      },
       logo_file_id: {
         type: Sequelize.UUID,
         references: {

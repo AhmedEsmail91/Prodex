@@ -9,6 +9,15 @@ module.exports = {
         type: Sequelize.UUID,
         defaultValue: Sequelize.UUIDV4
       },
+      factory_id: {
+        type: Sequelize.UUID,
+        references: {
+          model: 'Factories',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
+      },
       title:{ type: Sequelize.STRING },
       description:{ type: Sequelize.STRING },
       attachment: {

@@ -72,7 +72,7 @@ const addCompany = catchError(async (req, res, next) => {
     password: initial_password,
     role_id,
     image: req.file ? req.file.filename : null,
-    status: "inactive",
+    status: "active",
   });
 
   // get the logo if found in the request and save on s3 it to the company logos folder and save the filename to the database

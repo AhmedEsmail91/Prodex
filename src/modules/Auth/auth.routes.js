@@ -11,8 +11,8 @@ authRouter.post('/sign-up',
   validation(authVal.signupSchemaVal),
   authController.signup);
 
-authRouter.post('/verify-otp',Auth.Authenticate, validation(authVal.OTPScehma), authController.verifyOTP);
-
+authRouter.post('/verify-otp', Auth.Authenticate, validation(authVal.OTPScehma), authController.verifyOTP);
+authRouter.post('/sync-auth/sign-up',validation(authVal.syncAuthUserVal), authController.syncAuthUser);
 authRouter.post('/sign-in', validation(authVal.signinSchemaVal), authController.signin);
 // authRouter.patch('/changePassword',authMiddleware.Authenticate, validation(authVal.changePasswordSchemaVal), authController.changeAuthUserPassword);
 
@@ -20,4 +20,5 @@ authRouter.post('/sign-in', validation(authVal.signinSchemaVal), authController.
 // authRouter.patch('/resetUserPassword/:token', validation(authVal.resetUserPasswordVal), authController.resetUserPassword);
 
 authRouter.post('/sync-auth-user', authController.syncAuthUser);
+
 module.exports = authRouter;
