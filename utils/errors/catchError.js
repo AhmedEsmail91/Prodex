@@ -1,10 +1,15 @@
-const AppError=require("./AppError.js");
-exports.catchError=function(fn) {
-    return (req, res, next) => {
-        fn(req, res, next).catch(
-            (err) => {
-                next(new AppError(err, err.statusCode || 500));
-            }
-        );
-    }
-}
+const AppError = require("./AppError.js");
+
+exports.catchError = (fn) => {
+  return (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch((err) => {
+      console.error(err);
+
+      return next(
+        err instanceof AppError
+          ? err
+          : new AppError(err?.message || String(err) || "Unexpected error", err?.statusCode || 500)
+      );
+    });
+  };
+};

@@ -25,10 +25,10 @@ module.exports = {
         type: Sequelize.STRING
       },
       info_en: {
-        type: Sequelize.JSONB
+        type: Sequelize.TEXT
       },
       info_ar: {
-        type: Sequelize.JSONB
+        type: Sequelize.TEXT
       },
       address: {
         type: Sequelize.STRING
@@ -57,7 +57,7 @@ module.exports = {
         onUpdate: 'CASCADE',
         onDelete: 'SET NULL'
       },
-      banner: {
+      banner_file_id: {
         type: Sequelize.UUID,
         references: {
           model: 'Files',
@@ -82,6 +82,15 @@ module.exports = {
         type: Sequelize.UUID,
         references: {
           model: 'Plans',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
+      },
+      industry_id: {
+        type: Sequelize.UUID,
+        references: {
+          model: 'Industries',
           key: 'id'
         },
         onUpdate: 'CASCADE',

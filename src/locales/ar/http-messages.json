@@ -23,6 +23,7 @@
 
   "FACTORY_CREATED": "تم إنشاء المصنع بنجاح",
   "FACTORY_FETCHED": "تم جلب بيانات المصنع بنجاح",
+  "FACTORIES_FETCHED": "تم جلب بيانات المصانع بنجاح",
   "FACTORY_UPDATED": "تم تحديث المصنع بنجاح",
   "FACTORY_DELETED": "تم حذف المصنع بنجاح",
 

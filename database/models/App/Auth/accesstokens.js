@@ -16,6 +16,10 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4
     },
+    sid: {
+      type: DataTypes.UUID,
+      allowNull: false
+    },
     user_id: {
       type: DataTypes.UUID,
       allowNull: false,
@@ -23,48 +27,73 @@ module.exports = (sequelize, DataTypes) => {
         model: 'Users',
         key: 'id'
       },
-      onDelete: 'SET NULL',
+      onDelete: 'CASCADE',
       onUpdate: 'CASCADE'
     },
-    access_token_id: {
+    hashed_token: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+    },
+    device_id: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    platform: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    ip_address: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    user_agent: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    active_mode: {
+      type: DataTypes.ENUM('company', 'factory'),
+      allowNull: true,
+    },
+    active_company_id: {
       type: DataTypes.UUID,
       allowNull: true,
       references: {
-        model: 'AccessTokens',
+        model: 'Companies',
         key: 'id'
       },
       onDelete: 'SET NULL',
       onUpdate: 'CASCADE'
     },
-    // token is the actual FCM token sent by the client app
-    token: {
-      type: DataTypes.TEXT,
-      allowNull: false,
-      unique: true
-    },
-    platform: {
-      type: DataTypes.STRING
-    },
-    device_info: {
+    active_factory_id: {
+      type: DataTypes.UUID,
       allowNull: true,
-      type: DataTypes.JSONB
+      references: {
+        model: 'Factories',
+        key: 'id'
+      },
+      onDelete: 'SET NULL',
+      onUpdate: 'CASCADE'
     },
-    last_used_at: {
-      type: DataTypes.DATE
-    },
-    deletedAt: {
-      type: DataTypes.DATE
-    },
-    createdAt: {
+    expires_at: {
+      type: DataTypes.DATE,
       allowNull: false,
-      type: DataTypes.DATE
     },
-    updatedAt: {
-      allowNull: false,
-      type: DataTypes.DATE
+    revoked_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    last_time_used: {
+      type: DataTypes.DATE,
+      allowNull: true,
+     },
+    deletedAt:{
+      type: DataTypes.DATE,
+      allowNull: true
     }
   }, {
     sequelize,
+    paranoid: true,
+    timestamps: true,
     modelName: 'AccessTokens',
   });
   return AccessTokens;

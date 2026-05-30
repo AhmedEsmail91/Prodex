@@ -21,7 +21,7 @@ module.exports = {
       },
       type_id: {
         type: Sequelize.UUID,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'NotificationTypes',
           key: 'id'

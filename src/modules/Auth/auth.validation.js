@@ -11,12 +11,16 @@ const signupSchemaVal = Joi.object({
     country: Joi.string().required(),
     coordinates: Joi.string().pattern(/^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/).required(),
     password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).required(),
-})
+}) // Require either role or mode, but not both
 const signinSchemaVal = Joi.object({ 
     phone: Joi.string().pattern(/^01[0125][0-9]{8}$/).required(), // Egyptian mobile number pattern ex: 01012345678
     password: Joi.string().required(),
+    mode: Joi.string().valid('company', 'factory').required(), // Specify the mode of authentication
 })
 
+const resendOTPSchemaVal = Joi.object({
+    type: Joi.string().valid('email', 'phone').required()
+})
 const changePasswordSchemaVal = Joi.object({
     password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).required(),
     rePassword: Joi.valid(Joi.ref('password')).required(),
@@ -45,6 +49,7 @@ module.exports= {
     signinSchemaVal,
     changePasswordSchemaVal,
     OTPScehma,
+    resendOTPSchemaVal,
     resetPasswordRequestVal,
     resetUserPasswordVal,
     syncAuthUserVal

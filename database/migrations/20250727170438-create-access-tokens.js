@@ -19,11 +19,13 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
       },
-
-      token_hash: {
-        type: Sequelize.STRING,
+      sid: {
+        type: Sequelize.UUID,
         allowNull: false,
-        unique: true,
+      },
+      hashed_token: {
+        type: Sequelize.TEXT,
+        allowNull: false,
       },
 
       device_id: {
@@ -83,7 +85,10 @@ module.exports = {
         type: Sequelize.DATE,
         allowNull: true,
       },
-
+      last_time_used:{
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE,
@@ -93,6 +98,10 @@ module.exports = {
         allowNull: false,
         type: Sequelize.DATE,
       },
+      deletedAt:{
+        type: Sequelize.DATE,
+        allowNull: true
+      }
     });
   },
 

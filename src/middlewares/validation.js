@@ -11,7 +11,7 @@ const validation=(schema)=>{
     }
     else if(req.files){
         filter={...req.files,...req.body,...req.params,...req.query};
-        console.log({files:true,fields:filter})
+        // console.log({files:true,fields:filter})
     }
     else{
         filter={...req.body,...req.params,...req.query};

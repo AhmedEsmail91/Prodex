@@ -41,6 +41,7 @@ module.exports = (sequelize, DataTypes) => {
     address: DataTypes.STRING,
     coordinates: DataTypes.STRING,
     max_rfq_submissions: DataTypes.INTEGER,
+    status: {type: DataTypes.ENUM('pending','verified','suspended'), defaultValue: 'pending'},
   }, {
     sequelize,
     timestamps: true,

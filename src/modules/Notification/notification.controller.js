@@ -1,0 +1,99 @@
+const catchError = require('../../utils/catchError');
+const { Notification } = require('./../../../database/models');
+const FCM_service = require('../../services/firebase/notification.service');
+// Notification Prototype:
+// user_id: DataTypes.UUID,
+// type_id: DataTypes.UUID,
+// title_en: DataTypes.STRING,
+// title_ar: DataTypes.STRING,
+// body_en: DataTypes.STRING,
+// body_ar: DataTypes.STRING,
+
+// data: DataTypes.JSON, //Optional extra payload (e.g., link to tender or chat)
+// is_read: DataTypes.BOOLEAN,
+// deletedAt: DataTypes.DATE // For soft deletes
+
+// NotificationType Prototype:
+// name_en: DataTypes.STRING,
+// name_ar: DataTypes.STRING,
+// description_en: DataTypes.STRING,
+// description_ar: DataTypes.STRING,
+// notes: DataTypes.STRING,
+
+const register_device_token = catchError(async (req, res) => {
+    const { fcm_token } = req.body;
+    const user_id = req.user.id;
+
+    const userData = await User.findByPk(user_id, {
+        include: [{
+            model: AccessTokens,
+            as: 'access_tokens',
+            where: { device_id: req.device.device_id, platform: req.device.platform },
+        }]
+    });
+
+    const existingToken = await UserFCMTokens.findOne({ where: { token: fcm_token, user_id, access_token_id: userData.access_tokens[0].id } });
+
+    if (existingToken) {
+        if (existingToken.user_id !== user_id) {
+            existingToken.user_id = user_id;
+            await existingToken.save();
+        }
+    } else {
+        await UserFCMTokens.create({ user_id, token: fcm_token, access_token_id: userData.access_tokens[0].id });
+    }
+
+    res.json({ message: 'Device token registered successfully' });
+});
+const send_notifications=catchError(async (req, res) => {
+    // user_id is an array of user ids to send the notification to
+    const { user_id, type_id, title_en, title_ar, body_en, body_ar, data } = req.body;
+    const fcmService = new FCM_service();
+    const tokens = await User.findAll({
+        where: { id: { [Op.in]: user_id } },
+        attributes: ['token'],
+        include: [
+            {
+                model: UserFCMTokens,
+                attributes: ['token'],
+                where: { token: { [Op.ne]: null } },
+                required: true // Ensure only users with valid tokens are included
+            }
+        ],
+    });
+    const notification = await Notification.create({
+        user_id,
+        type_id,
+        title_en,
+        title_ar,
+        body_en,
+        body_ar,
+        data
+    });
+    res.json({ message: 'Notifications sent successfully', notification });
+});
+const get_notifications = catchError(async (req, res) => {
+    const user_id = req.user.id;
+    const notifications = await Notification.findAll({
+        where: { user_id },
+        order: [['createdAt', 'DESC']]
+    });
+    res.json(notifications);
+});
+const mark_as_read = catchError(async (req, res) => {
+    const user_id = req.user.id;
+    const { notification_id } = req.params;
+    const notification = await Notification.findOne({ where: { id: notification_id, user_id } }); 
+    if (!notification) {
+        return res.status(404).json({ message: 'Notification not found' });
+    }
+    notification.is_read = true;
+    await notification.save();
+    res.json({ message: 'Notification marked as read' });
+});
+
+module.exports = {
+    register_device_token,
+    get_notifications,
+    mark_as_read
+};

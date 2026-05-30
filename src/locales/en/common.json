@@ -9,7 +9,7 @@
     "LOGGED_OUT": "User logged out successfully"
   },
   
-  "INVALID_CREDENTIALS": "Invalid email or password",
+  "INVALID_CREDENTIALS": "Invalid phone or password",
   "PASSWORD_TOO_WEAK": "Password is too weak",
 
   "USED_ALREADY": {
@@ -19,7 +19,8 @@
   "ROLE": {
     "NOT_FOUND": "Role not found",
     "ALREADY_EXISTS": "Role already exists",
-    "HAS_ASSOCIATED_USERS": "Cannot delete role with associated users"
+    "HAS_ASSOCIATED_USERS": "Cannot delete role with associated users",
+    "CANNOT_DELETE_SPECIAL": "Cannot delete predefined system roles."
   },
   "PERMISSION": {
     "SOME_NOT_FOUND": "Some permissions not found",
@@ -29,12 +30,16 @@
     "INVALID": "Invalid OTP",
     "EXPIRED": "OTP has expired",
     "SENT": "OTP has been sent to your email/phone",
-    "VERIFIED": "OTP verified successfully"
+    "VERIFIED": "OTP verified successfully",
+    "EMAIL_ALREADY_VERIFIED": "Email is already verified",
+    "PHONE_ALREADY_VERIFIED": "Phone number is already verified",
+    "VERIFIED_SUCCESSFULLY": "OTP verified successfully"
   },
   "AUTH": {
     "ACCOUNT_SUSPENDED": "Account is suspended please contact support",
     "UNAUTHORIZED": "Unauthorized access",
     "ACCESS_DENIED": "Access denied",
+    "INVALID_CREDENTIALS": "Invalid phone or password",
     "MISSING": "Authentication token is missing",
     "SYNC_SUCCESS": "User data synchronized successfully"
   },
@@ -63,9 +68,18 @@
     "EMAIL_ALREADY_EXISTS": "Company email is already used",
     "PHONE_ALREADY_EXISTS": "Company phone number is already used"
   },
+  "FACTORY": {
+    "NOT_FOUND": "Factory not found",
+    "EMAIL_ALREADY_EXISTS": "Factory email is already used",
+    "PHONE_ALREADY_EXISTS": "Factory phone number is already used",
+    "CREATION_FAILED": "Failed to create factory. Please try again.",
+    "NO_FACTORIES_FOUND": "No factories found"
+  },
   
-  "INDUSTRY_NOT_FOUND": "Industry not found",
-  "INDUSTRY_ALREADY_EXISTS": "Industry already exists",
+  "INDUSTRY": {
+    "NOT_FOUND": "Industry not found",
+    "ALREADY_EXISTS": "Industry already exists"
+  },
 
   "CATEGORY_NOT_FOUND": "Category not found",
   "CATEGORY_ALREADY_EXISTS": "Category already exists",
@@ -125,7 +139,10 @@
     "NOT_FOUND": "File not found",
     "FETCH_ERROR": "Error fetching file",
     "UPLOAD_FAILED": "File upload failed",
-    "INVALID_TYPE": "Invalid file type"
+    "INVALID_TYPE": "Invalid file type",
+    "GALLERY_IMAGE_UPLOAD_FAILED_NOTHING_SAVED": "Failed to upload gallery image. Nothing saved.",
+    "LOGO_UPLOAD_FAILED_NOTHING_SAVED": "Failed to upload logo. Nothing saved.",
+    "BANNER_UPLOAD_FAILED_NOTHING_SAVED": "Failed to upload banner. Nothing saved."
   },
 
   "VALIDATION_ERROR": "Validation error",

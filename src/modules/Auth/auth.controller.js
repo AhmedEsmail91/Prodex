@@ -1,81 +1,51 @@
+const {
+    catchError
+} = require("../../../utils/errors/catchError.js")
+const ApiFeatures = require("../../../utils/QueryBuilders/Sequelize_API_Fetchers.js")
+const dataQuery = require("../../../utils/QueryBuilders/dataQuery.js")
+const AppError = require("../../../utils/errors/AppError.js");
+const {
+    uploadToS3
+} = require("../../services/multer/s3Uploader.js");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
-const {catchError} = require('../../../utils/errors/catchError');
-const AppError = require("../../../utils/errors/AppError");
-const {User, Role, Permission, UserProfiles, UserAuthProvider, Otp,Company, Factory,Files} = require("../../../database/models");
-const { Op } = require("sequelize");
-const redisClient=require("../../../config/redis");
-const admin=require("../../../config/firebase");
+const {
+    User,
+    Role,
+    Permission,
+    UserProfiles,
+    UserAuthProvider,
+    Otp,
+    Industry,
+    Files,
+    AccessTokens,
+    Company,
+    Factory,
+    sequelize,
+} = require("../../../database/models/index.js")
+const {
+    Op
+} = require("sequelize");
+const redisClient = require("../../../config/redis");
+const admin = require("../../../config/firebase");
 const sendOTP = require("../../services/SMS/sendOTPMISR.js");
-const { sendEmailOTP } = require("../../services/emails/sender-config/sendEmail.js");
+const {
+    sendEmailOTP
+} = require("../../services/emails/sender-config/sendEmail.js");
 const axios = require("axios");
-const { v4: uuidv4 } = require("uuid");
-const { uploadToS3 } = require("../../services/multer/s3Uploader.js");
+const {
+    v4: uuidv4
+} = require("uuid");
 
-// SIGNIN
-const signin = catchError(async (req, res, next) => {
-    
-    // Validate email and password presence
-    const { phone, password } = req.body;
+const crypto = require("crypto");
 
-    // Find user by email
-    const user = await User.findOne({
-        where: {
-            phone
-        },
-        include: [{
-            model: Role,
-            as: 'role',
-            attributes: ['id','name_en','name_ar'],
-            include: [{
-                model: Permission,
-                as: 'permissions',
-                attributes: ['name'],
-                through: { attributes: [] } // Exclude join table attributes
-            }]
-        },{
-            model: UserAuthProvider,
-            as: 'auth_provider',
-            where: { provider: 'local' },
-        }]
-    });
-    if (!user) {
-        return next(new AppError("Invalid phone or password", 401));
-    }
+const {
+    get_device_info
+} = require("../../../utils/commons.js");
 
-    // Check password validity
-    const isPasswordValid = bcrypt.compareSync(password, user.password);
-    if (!isPasswordValid) {
-        return next(new AppError("Invalid phone or password", 401));
-    }
-    // res.json({data:user.auth_provider});
-    if(!user.auth_provider.email_verified){
-        return next(new AppError(req.t("VERIFICATION.EMAIL_NOT_VERIFIED"), 403));
-    }
-    if(!user.auth_provider.phone_verified){
-        return next(new AppError(req.t("VERIFICATION.PHONE_NOT_VERIFIED"), 403));
-    }
-    const permissions =user.role.permissions.map(p => p.name)
-    redisClient.set(`user:${user.id}`, JSON.stringify(permissions))
-    // Generate JWT token
-    const secret = Buffer.from(process.env.JWT_SECRET_KEY, 'base64');
-    const token = jwt.sign(
-        {   user_id: user.id,
-            role_id: user.role_id,
-            f_name: user.f_name,
-            l_name: user.l_name,
-            email: user.email,
-            phone: user.phone,
-            email_verified: user.auth_provider.email_verified,
-            phone_verified: user.auth_provider.phone_verified
-        },
-        secret,
-        { expiresIn: process.env.JWT_EXPIRATION || "7d" }
-    );
-    res.status(200).json({ message: req.t("USER.LOGGED_IN"), token });
-});
-// local signup for company and factory
-const signup=catchError(async (req, res, next) => {
+
+
+const signup = catchError(async (req, res, next) => {
     const {
         f_name,
         l_name,
@@ -88,122 +58,346 @@ const signup=catchError(async (req, res, next) => {
         country,
         coordinates
     } = req.body;
-    const existed_user=await User.findOne({where:{email}});
-        if(existed_user){
-            return next(new AppError(req.t("USER.ALREADY_EXISTS"), 400));
+    // check the existence of input data
+    const existed_user = await User.findOne({
+        where: {
+            [Op.or]: [{ email }, { phone }]
         }
-    // get the role_id based on the provided role name
-    const role_data=await Role.findOne({where:{name_en:role}});
-    if (role_data === null) {
+    });
+
+    if (existed_user) {
+        return next(new AppError(req.t("USER.ALREADY_EXISTS"), 409));
+    }
+
+    const role_data = await Role.findOne({
+        where: { name_en: role }
+    });
+
+    if (!role_data) {
         return next(new AppError(req.t("ROLE.NOT_FOUND"), 404));
     }
-    
-    const role_id=role_data.id;
-    // create the user based on the role and the provided data and setting the email_verified and the phone_verified to false by default
-    const new_user = await User.create({
-        f_name,
-        l_name,
-        email,
-        phone,
-        password,
-        role_id
-    });
-    const user_profile=await UserProfiles.create({
-        user_id:new_user.id,
-        country,
-        chat_preferences: {},
-        notifications_preferences: {},
-        profile_pic_file_id:null
-    });
-    const auth_data=await UserAuthProvider.create({
-        user_id:new_user.id,
-        provider:"local",
-        provider_uid:new_user.id,
-        email_verified:false,
-        phone_verified:false
-    });
-    const token=jwt.sign(
-        {
+    // declare the variables here to be used outside the try catch block for sending OTP after committing the transaction successfully, if we declare them inside the try block we won't be able to access them outside the block to send the OTP
+    let new_user;
+    let token;
+    let otps;
+    // using transaction to make sure that all the following operations are executed successfully, if any of them failed the transaction will be rolled back and the user will not be created to avoid having a user without a profile or auth provider or company/factory record.
+    const t = await sequelize.transaction();
+
+    try {
+        new_user = await User.create({
+            f_name,
+            l_name,
+            email,
+            phone,
+            password,
+            role_id: role_data.id
+        }, { transaction: t });
+
+        await UserProfiles.create({
             user_id: new_user.id,
-            role_id: new_user.role_id,
-            f_name: new_user.f_name,
-            l_name: new_user.l_name,
-            email: new_user.email,
-            phone: new_user.phone,
-            email_verified: auth_data.email_verified,
-            phone_verified: auth_data.phone_verified
-        },
-        Buffer.from(process.env.JWT_SECRET_KEY, 'base64'),
-        { expiresIn: process.env.SIGNUP_JWT_EXPIRATION || "10m" }
-    );
-    const otps = {
-        email_otp: Math.floor(100000 + Math.random() * 900000).toString(),
-        phone_otp: Math.floor(100000 + Math.random() * 900000).toString(),
-        expiry: new Date(Date.now() + process.env.OTP_EXPIRE_TIME||10*60*1000) // OTP expires in 10 minutes
-    };
-    const db_otps = await Otp.bulkCreate([
-        {
+            country,
+            chat_preferences: {},
+            notifications_preferences: {},
+            profile_pic_file_id: null
+        }, { transaction: t });
+
+        const auth_data = await UserAuthProvider.create({
             user_id: new_user.id,
-            otp: otps.email_otp,
-            expiry: otps.expiry,
-            status: 'active',
-            type: 'email'
-        },
-        {
-            user_id: new_user.id,
-            otp: otps.phone_otp,
-            expiry: otps.expiry,
-            status: 'active',
-            type: 'phone'
+            provider: "local",
+            provider_uid: String(new_user.id),
+            email_verified: false,
+            phone_verified: false
+        }, { transaction: t });
+
+        let company = null;
+        let factory = null;
+
+        if (role === "company") {
+            company = await Company.create({
+                user_id: new_user.id,
+                industry_id,
+                company_size,
+                contact_email: new_user.email,
+                contact_phone: new_user.phone,
+                coordinates
+            }, { transaction: t });
+        } else if (role === "factory") {
+            factory = await Factory.create({
+                user_id: new_user.id,
+                industry_id,
+                company_size,
+                contact_email: new_user.email,
+                contact_phone: new_user.phone,
+                coordinates
+            }, { transaction: t });
         }
-    ]);
-    if(role==="company"){
-        await Company.create({
+        const {
+            device_id,
+            platform,
+            ip_address,
+            user_agent
+        } = req.device || {};
+        const session_id = uuidv4();
+        token = jwt.sign({
             user_id: new_user.id,
-            industry_id,
-            company_size,
-            contact_email: new_user.email,
-            contact_phone: new_user.phone,
-            coordinates
+            sid: session_id,
+            role_id: new_user.role_id,
+            active_mode: role,
+            factory_id: factory?.id || null,
+            company_id: company?.id || null,
+            typ: "otp_verification",
+            iss: "prodex-api",
+            aud: platform ? `prodex-${platform}` : "prodex-unknown",
+            ver: "1.0"
+        }, Buffer.from(process.env.JWT_SECRET_KEY, "base64"), {
+            expiresIn: process.env.SIGNUP_JWT_EXPIRATION || "10m"
         });
-    }
-    if(role==="factory"){
-        await Factory.create({
+
+        const expireMinutes = Number(process.env.OTP_EXPIRE_TIME_MIN) || 10;
+
+        otps = {
+            email_otp: crypto.randomInt(100000, 1000000).toString(),
+            phone_otp: crypto.randomInt(100000, 1000000).toString(),
+            expiry: new Date(Date.now() + expireMinutes * 60 * 1000)
+        };
+
+        await Otp.bulkCreate([
+            {
+                user_id: new_user.id,
+                otp: otps.email_otp,
+                expiry: otps.expiry,
+                status: "active",
+                type: "email"
+            },
+            {
+                user_id: new_user.id,
+                otp: otps.phone_otp,
+                expiry: otps.expiry,
+                status: "active",
+                type: "phone"
+            }
+        ], { transaction: t });
+
+        
+
+        const expireDaysAccessToken = Number(process.env.JWT_EXPIRATION_NUM) || 7;
+        const hashed_token = bcrypt.hashSync(token, 10);
+        await AccessTokens.create({
             user_id: new_user.id,
-            industry_id,
-            company_size,
-            contact_email: new_user.email,
-            contact_phone: new_user.phone,
-            coordinates
-        });
+            sid: session_id,
+            hashed_token,
+            active_mode: role,
+            active_company_id: company?.id || null,
+            active_factory_id: factory?.id || null,
+            device_id,
+            platform,
+            ip_address,
+            user_agent,
+            expires_at: new Date(Date.now() + expireDaysAccessToken * 24 * 60 * 60 * 1000)
+        }, { transaction: t });
+
+        await t.commit();
+    } catch (err) {
+        await t.rollback();
+        console.error(err);
+        return next(new AppError(req.t("USER_CREATION_FAILED"), 500));
     }
+
     sendOTP(new_user.phone, otps.phone_otp).catch(err => {
-        console.error('Failed to send OTP:', err.message);
+        console.error("Failed to send OTP:", err.message);
     });
-    sendEmailOTP(new_user.email, `${new_user.f_name} ${new_user.l_name}`, otps.email_otp).catch(err => {
-        console.error('Failed to send OTP email:', err.message);
+
+    sendEmailOTP(
+        new_user.email,
+        `${new_user.f_name} ${new_user.l_name}`,
+        otps.email_otp
+    ).catch(err => {
+        console.error("Failed to send OTP email:", err.message);
     });
-    res.status(201).json({
+
+    return res.status(201).json({
         message: req.t("USER_CREATED"),
         user: new_user,
-        token,
         otps,
-        verification_required: true
+        token
     });
 });
+// SIGNIN
+const signin = catchError(async (req, res, next) => {
+    const {
+        phone,
+        password,
+        mode = "company"
+    } = req.body;
+
+    if (!["company", "factory"].includes(mode)) {
+        return next(new AppError(req.t("ROLE.NOT_FOUND"), 400));
+    }
+
+    const {
+        device_id,
+        platform,
+        user_agent,
+        ip_address
+    } = req.device || {};
+
+    const user = await User.findOne({
+        where: { phone },
+        include: [
+            {
+                model: Role,
+                as: "role",
+                where: { name_en: mode },
+                attributes: ["id", "name_en", "name_ar"],
+                include: [
+                    {
+                        model: Permission,
+                        as: "permissions",
+                        attributes: ["name"],
+                        through: { attributes: [] }
+                    }
+                ]
+            },
+            {
+                model: UserAuthProvider,
+                as: "auth_provider",
+                where: { provider: "local" }
+            },
+            {
+                model: Company,
+                as: "company",
+                required: mode === "company"
+            },
+            {
+                model: Factory,
+                as: "factory",
+                required: mode === "factory"
+            }
+        ]
+    });
+
+    if (!user) {
+        return next(new AppError(req.t("AUTH.INVALID_CREDENTIALS"), 401));
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+        return next(new AppError(req.t("AUTH.INVALID_CREDENTIALS"), 401));
+    }
+
+    if (!user.auth_provider.email_verified) {
+        return next(new AppError(req.t("VERIFICATION.EMAIL_NOT_VERIFIED"), 403));
+    }
+
+    if (!user.auth_provider.phone_verified) {
+        return next(new AppError(req.t("VERIFICATION.PHONE_NOT_VERIFIED"), 403));
+    }
+
+    if (mode === "company" && !user.company) {
+        return next(new AppError(req.t("COMPANY_RECORD_NOT_FOUND"), 404));
+    }
+
+    if (mode === "factory" && !user.factory) {
+        return next(new AppError(req.t("FACTORY_RECORD_NOT_FOUND"), 404));
+    }
+
+    const permissions = user.role.permissions.map(permission => permission.name);
+
+    await redisClient.setEx(
+        `user:${user.id}:permissions`,
+        Number(process.env.REDIS_EXPIRE_AFTER_HR || 72) * 3600,
+        JSON.stringify(permissions)
+    );
+
+    const company_id = mode === "company" ? user.company.id : null;
+    const factory_id = mode === "factory" ? user.factory.id : null;
+
+    let session = await AccessTokens.findOne({
+        where: {
+            user_id: user.id,
+            device_id,
+            revoked_at: null
+        }
+    });
+
+    const sid = session?.session_id || uuidv4();
+
+    const token = jwt.sign(
+        {
+            sub: user.id,
+            sid,
+            mode,
+            factory_id,
+            company_id,
+            role_id: user.role_id,
+            typ: "access"
+        },
+        Buffer.from(process.env.JWT_SECRET_KEY, "base64"),
+        {
+            expiresIn: process.env.JWT_EXPIRATION || "7d",
+            issuer: "prodex-api",
+            audience: platform ? `prodex-${platform}` : "prodex-unknown"
+        }
+    );
+
+    const token_hash = bcrypt.hashSync(token, 10);
+
+    const expireMinutes = Number(process.env.JWT_EXPIRATION_MIN) || 15;
+
+    const sessionData = {
+        user_id: user.id,
+        session_id: sid,
+        token_hash,
+        active_mode: mode,
+        active_company_id: company_id,
+        active_factory_id: factory_id,
+        device_id: device_id || null,
+        platform: platform || null,
+        user_agent: user_agent || null,
+        ip_address: ip_address || null,
+        expires_at: new Date(Date.now() + expireMinutes * 60 * 1000),
+        last_time_used: new Date()
+    };
+
+    if (session) {
+        await session.update(sessionData);
+    } else {
+        session = await AccessTokens.create(sessionData);
+    }
+
+    return res.status(200).json({
+        message: req.t("USER.LOGGED_IN"),
+        token
+    });
+});
+
 // OTP verification for both email and phone
-const verifyOTP=catchError(async(req,res,next)=>{
+const verifyOTP = catchError(async (req, res, next) => {
+
+    const {
+        otp
+    } = req.body;
+    const {
+        type
+    } = req.query;
+    const auth = req.auth
     
-    const {otp}=req.body;
-    const {type}=req.query;
-    const auth=req.auth
-    const user=await User.findOne({where:{email: auth.email}});
-    if(!user){
+    const user = await User.findOne({
+        where: {
+            id: auth.user_id
+        },
+        include: [{
+            model: UserAuthProvider,
+            as: 'auth_provider'
+        }]
+    });
+    if (!user) {
         return next(new AppError(req.t("USER.NOT_FOUND"), 404));
     }
-    
-    const otp_record=await Otp.findOne({
-        where:{
+
+    const otp_record = await Otp.findOne({
+        where: {
             user_id: user.id,
             otp,
             type,
@@ -213,263 +407,175 @@ const verifyOTP=catchError(async(req,res,next)=>{
             }
         }
     });
-    if(!otp_record){
+    if (!otp_record) {
         return next(new AppError(req.t("OTP.INVALID"), 400));
     }
-    otp_record.status='inactive';
+    otp_record.status = 'inactive';
     await otp_record.destroy();
-    if(type==="email"){
-        await UserAuthProvider.update({email_verified:true},{where:{user_id:user.id}});
-    }else if(type==="phone"){
-        await UserAuthProvider.update({phone_verified:true},{where:{user_id:user.id}});
-    }
-    
-    res.status(200).json({message:req.t("OTP.VERIFIED_SUCCESSFULLY")});
-});
-// Sync Firebase user (Google/Apple) with our system
-const syncAuthUser = catchError(async (req, res, next) => {
-    const token = req.headers.authorization?.split("Bearer ")[1];
-    // get country from body for profile creation/updating
-    const {phone,country}=req.body;
-    if (!token) {
-        return next(new AppError(req.t("AUTH.TOKEN_MISSING"), 401));
-    }
-    
-    // 1) verify firebase token
-    const decoded = await admin.auth().verifyIdToken(token);
-
-    const {
-        name,
-        picture,
-        email,
-        email_verified,
-        uid,
-        firebase
-    } = decoded;
-
-    const firebase_provider = firebase?.sign_in_provider; // google.com / apple.com
-    const role = req.query.role;
-    
-
-    // 2) validate role
-    const role_data = await Role.findOne({ where: { name_en: role } });
-    if (!role_data) {
-        return next(new AppError(req.t("ROLE.NOT_FOUND"), 404));
-    }
-
-    const role_id = role_data.id;
-
-    // 3) prepare user data
-    const f_name = name?.split(" ")[0] || "User";
-    const l_name = name?.split(" ").slice(1).join(" ") || "";
-
-    const userDefaults = {
-        f_name,
-        l_name,
-        email,
-        phone: phone || null, // google/apple doesn't provide phone
-        password: null,
-        role_id
-    };
-
-    // 4) create user if not exists
-    const [user, createdUser] = await User.findOrCreate({
-        where: { email },
-        defaults: userDefaults
-    });
-
-    // 4.1 update missing fields if user already exists
-    if (!createdUser) {
-        await user.update({
-            f_name: user.f_name || f_name,
-            l_name: user.l_name || l_name,
-            phone: user.phone || phone || null,
-            role_id: user.role_id || role_id,
-        });
-    }
-    // 4.2 create company or factory record if not exists based on the role
-    // *for sync auth we can set default values for industry and company size,
-    // *and allow them to update later from their profile
-    // this triggers if only there's no company/factory record for the user, meaning it's the first time they login/signup with sync auth, after that they should update their profile to add the missing data
-    if(role==="company"){
-        // if found user but no company record, create it with default values but if company record exists just update the contact email and phone if not exists
-        await Company.findOrCreate({
-            where: { user_id: user.id },
-            defaults: {
-                user_id: user.id,
-                industry_id: null,
-                company_size: null,
-                contact_email: user.email,
-                contact_phone: user.phone,
+    if (type === "email") {
+        await UserAuthProvider.update({
+            email_verified: true
+        }, {
+            where: {
+                user_id: user.id
             }
         });
-    } else if(role==="factory"){
-        await Factory.findOrCreate({
-            where: { user_id: user.id },
-            defaults: {
-                user_id: user.id,
-                industry_id: null,
-                factory_size: null,
-                status: 'suspended',
-                contact_email: user.email,
-                contact_phone: user.phone,
-            }
-        });
-    }
-    // 5) create user profile if not exists
-    const [profile] = await UserProfiles.findOrCreate({
-        where: { user_id: user.id },
-        defaults: {
-            user_id: user.id,
-            country: req.body.country || null,
-            chat_preference: {},
-            notifications_preference: {},
-            profile_pic_file_id: null
+        if (user.auth_provider.phone_verified) {
+            // if the phone verified then generate a new token with the updated email_verified status
+
+            // saving the token in the db accessToken 
+            res.status(200).json({
+                message: req.t("OTP.VERIFIED_SUCCESSFULLY"),
+                token
+            });
+
         }
+    } else if (type === "phone") {
+        await UserAuthProvider.update({
+            phone_verified: true
+        }, {
+            where: {
+                user_id: user.id
+            }
+        });
+    }
+
+    res.status(200).json({
+        message: req.t("OTP.VERIFIED_SUCCESSFULLY")
+    });
+});
+const resend_otp_typed = catchError(async (req, res, next) => {
+    const auth = req.auth;
+    const {
+        type
+    } = req.query;
+
+    if (!["email", "phone"].includes(type)) {
+        return next(new AppError(req.t("OTP.INVALID_TYPE"), 400));
+    }
+    console.log(req.auth)
+    const user = await User.findOne({
+        where: {
+            id: auth.user_id
+        },
+        include: [{
+            model: UserAuthProvider,
+            as: "auth_provider",
+        }, ],
     });
 
-    // 6) create auth provider record if not exists
-    const [authProvider] = await UserAuthProvider.findOrCreate({
+    if (!user) {
+        return next(new AppError(req.t("USER.NOT_FOUND"), 404));
+    }
+
+    // verification check
+    if (type === "email" && user.auth_provider.email_verified) {
+        return next(new AppError(req.t("OTP.EMAIL_ALREADY_VERIFIED"), 400));
+    }
+
+    if (type === "phone") {
+        if (user.auth_provider.phone_verified) {
+            return next(new AppError(req.t("OTP.PHONE_ALREADY_VERIFIED"), 400));
+        }
+
+        if (!user.phone) {
+            return next(new AppError(req.t("OTP.PHONE_REQUIRED"), 400));
+        }
+    }
+
+    // OTP Expiry
+    let expireMinutes = Number(process.env.OTP_EXPIRE_TIME_MIN);
+    if (!expireMinutes || isNaN(expireMinutes) || expireMinutes <= 0) expireMinutes = 10;
+
+    const expiryDate = new Date(Date.now() + expireMinutes * 60 * 1000);
+
+    // OTP generation
+    const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // Optional: rate limit resend (simple check)
+    const lastOtp = await Otp.findOne({
         where: {
             user_id: user.id,
-            provider: "firebase"
+            type,
+            status: "active",
+            expiry: {
+                [Op.gt]: new Date()
+            },
         },
-        defaults: {
-            user_id: user.id,
-            provider: "firebase",
-            provider_uid: uid, // firebase uid
-            email_verified: !!email_verified,
-            firebase_provider
-        }
+        order: [
+            ["createdAt", "DESC"]
+        ],
     });
 
-    // update auth provider data if exists
-    await authProvider.update({
-        provider_uid: uid,
-        firebase_provider,
-        email_verified: authProvider.email_verified || !!email_verified,
-        phone_verified: authProvider.phone_verified // keep it as is
-    });
-
-    // 7) profile picture handling (only once)
-    if (picture && !profile.profile_pic_file_id) { 
-        // fetch the picture as a buffer and upload to S3, then save the file record and associate with profile
-        const response = await axios.get(picture, { responseType: "arraybuffer" });
-        const fileName = `${uuidv4()}.jpg`; // you can extract extension from content-type if needed
-        const contentType = response.headers["content-type"] || "image/jpeg";
-        // file extension can be determined from content-type if needed, for now we assume jpg
-        const fileExt= contentType.split("/").pop() || "jpg";
-        // uploadBufferToS3 must be implemented by you
-        const key = await uploadToS3(response.data, "users/profile_pics", fileExt);
-
-        const fileRecord = await Files.create({
-            name: fileName,
-            key,
-            type: contentType,
-        }, { returning: true });
-
-        await profile.update({
-            profile_pic_file_id: fileRecord.id
-        });
+    if (lastOtp) {
+        return next(new AppError(req.t("OTP.WAIT_BEFORE_RESEND"), 429));
     }
 
-    // 8) OTP Logic
-    // google/apple -> email is usually verified, phone is never verified
-    const expireMinutes = parseInt(process.env.OTP_EXPIRE_TIME || "10");
-
-    const otps = {
-    expiry: new Date(Date.now() + expireMinutes * 60 * 1000)
-    };
-
-    const otpRecords = [];
-
-    // if email is not verified (rare case)
-    if (!authProvider.email_verified) {
-        otps.email_otp = Math.floor(100000 + Math.random() * 900000).toString();
-
-        otpRecords.push({
-            user_id: user.id,
-            otp: otps.email_otp,
-            expiry: otps.expiry,
-            status: "active",
-            type: "email"
-        });
-    }
-
-    // phone otp only if phone exists and not verified
-    if (!authProvider.phone_verified) {
-        otps.phone_otp = Math.floor(100000 + Math.random() * 900000).toString();
-
-        otpRecords.push({
-            user_id: user.id,
-            otp: otps.phone_otp,
-            expiry: otps.expiry,
-            status: "active",
-            type: "phone"
-        });
-    }
-    user.last_login_at = new Date();
-    await user.save();
-    // expire old OTPs
-    await Otp.update(
-        { status: "inactive" },
-        {
+    // atomic update + insert
+    await sequelize.transaction(async (t) => {
+        await Otp.update({
+            status: "inactive"
+        }, {
             where: {
                 user_id: user.id,
-                status: "active"
-            }
-        }
-    );
-
-    if (otpRecords.length > 0) {
-        await Otp.bulkCreate(otpRecords);
-    }
-    // send email otp if generated
-    if (otps.email_otp) {
-        await sendEmailOTP(user.email, `${user.f_name} ${user.l_name}`, otps.email_otp).catch(err => {
-            console.error("Failed to send email OTP:", err.message);
+                status: "active",
+                type,
+            },
+            transaction: t,
         });
-    }
 
-    // send phone otp if generated
-    if (otps.phone_otp) {
-        await sendOTP(user.phone, otps.phone_otp).catch(err => {
-            console.error("Failed to send phone OTP:", err.message);
-        });
-    }
-
-    // 9) generate your system jwt
-    const systemToken = jwt.sign(
-        {
+        await Otp.create({
             user_id: user.id,
-            role_id: user.role_id,
-            f_name: user.f_name,
-            l_name: user.l_name,
-            email: user.email,
-            phone: user.phone,
-            email_verified: authProvider.email_verified,
-            phone_verified: authProvider.phone_verified
-        },
-        Buffer.from(process.env.JWT_SECRET_KEY, "base64"),
-        { expiresIn: process.env.LOGIN_JWT_EXPIRATION || "30d" }
-    );
+            otp: newOtp,
+            expiry: expiryDate,
+            status: "active",
+            type,
+        }, {
+            transaction: t
+        });
+    });
+
+    // send otp
+    if (type === "email") {
+        await sendEmailOTP(user.email, `${user.f_name} ${user.l_name}`, newOtp);
+    }
+
+    if (type === "phone") {
+        await sendOTP(user.phone, newOtp);
+    }
 
     return res.status(200).json({
-        message: req.t("AUTH.SYNC_SUCCESS"),
-        token: systemToken,
-        user,
-        verification_required: (!authProvider.email_verified || !authProvider.phone_verified),
-        phone_required: !user.phone,
+        message: req.t("OTP.RESEND_SUCCESS"),
+        expiry: expiryDate,
         otp_sent: {
-            email: !!otps.email_otp,
-            phone: !!otps.phone_otp
+            email: type === "email",
+            phone: type === "phone",
         },
-        otps: otps
+        newOtp, // remove this in production, only for testing purposes
     });
 });
-module.exports= {
+const logout=catchError(async(req,res,next)=>{
+    const auth=req.auth;
+    const session=await AccessTokens.findOne({
+        where:{
+            user_id: auth.user_id,
+            sid: auth.sid,
+            revoked_at: null
+         }
+    });
+    if(!session){
+        return next(new AppError(req.t("AUTH.SESSION_NOT_FOUND"),404));
+    }
+    session.revoked_at=new Date();
+    await session.save();
+    return res.status(200).json({
+        message: req.t("AUTH.LOGGED_OUT")
+    });
+});
+module.exports = {
     verifyOTP,
+    logout,
+    resend_otp_typed,
     signin,
-    signup,
-    syncAuthUser
+    signup
 };

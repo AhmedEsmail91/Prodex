@@ -12,7 +12,7 @@ module.exports=class validation {
     title = Joi.string().min(2).max(20);
     description = Joi.string().min(2).max(20);
     name = Joi.string().min(2).max(20);
-    hexId = Joi.string().hex().length(24);
+    hexId = Joi.string();
     email = Joi.string().email();
     password = Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/) // e.g. "Password1!"
     rePassword = Joi.valid(Joi.ref('password'));

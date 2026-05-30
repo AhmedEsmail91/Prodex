@@ -66,6 +66,9 @@ module.exports = {
       max_rfq_submissions: {
       type: Sequelize.INTEGER
       },
+      status: {
+        type: Sequelize.ENUM('pending', 'verified', 'suspended')
+      },
       createdAt: {
       allowNull: false,
       type: Sequelize.DATE

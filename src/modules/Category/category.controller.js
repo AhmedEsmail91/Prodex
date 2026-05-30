@@ -189,6 +189,12 @@ const delete_category = catchError(async (req, res) => {
       message: req.t("CATEGORY.DELETE_WITH_SUBCATEGORIES_ERROR")
     });
   }
+  const productCount = await category.countProducts();
+  if(productCount > 0){
+    return res.status(400).json({
+      message: req.t("CATEGORY.DELETE_WITH_PRODUCTS_ERROR")
+    });
+  }
   await category.destroy();
   res.status(200).json({
     message: req.t("http-messages:CATEGORY_DELETED")

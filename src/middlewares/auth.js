@@ -25,7 +25,7 @@ const getFullUserData = async (user_id) => {
     }]
   });
   const permissions =user.role.permissions.map(p => p.name)
-  redisClient.set(`user:${user.id}`, JSON.stringify(permissions))
+  redisClient.setEx(`user:${user.id}:permissions`, process.env.REDIS_EXPIRE_AFTER_HR*3600 || 3600*72, JSON.stringify(permissions))
   return user;
 };
 
@@ -55,7 +55,7 @@ exports.Auth = class Auth {
   static allowedToAnd = (...permissions) => {
     return catchError(async (req, res, next) => {
       
-      const currentUserPermissions = await redisClient.get(`user:${req.auth.user_id}`) || 
+      const currentUserPermissions = await redisClient.get(`user:${req.auth.user_id}:permissions`) || 
         await getFullUserData(req.auth.user_id)
           .then(user => user.role.permissions.map(p => p.name)); // get the permissions from the user object from redis or DB
       
@@ -73,7 +73,7 @@ exports.Auth = class Auth {
   static allowedTo = (...permissions) => {
     return catchError(async (req, res, next) => {
       
-      const currentUserPermissions = await redisClient.get(`user:${req.auth.user_id}`) || 
+      const currentUserPermissions = await redisClient.get(`user:${req.auth.user_id}:permissions`) || 
         await getFullUserData(req.auth.user_id)
           .then(user => user.role.permissions.map(p => p.name)); // get the permissions from the user object from redis or DB
       

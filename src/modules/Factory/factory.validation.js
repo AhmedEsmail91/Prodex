@@ -1,28 +1,59 @@
 const Joi = require('joi');
+const { info } = require('winston');
+const { fields_files_schema } = require('../../../utils/image.validation.js');
 
 // Existing schemas...
 
-const createUserSchemaVal = Joi.object({
-    username: Joi.string().min(2).max(20).required(),
-    email: Joi.string().email().required(),
-    role_id: Joi.string().uuid().required(),
-    password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).required(),
-    rePassword: Joi.valid(Joi.ref('password')).required()
+const create_factory_schema = Joi.object({
+    name_en: Joi.string().min(2).max(100).required(),
+    name_ar: Joi.string().min(2).max(100).required(),
+    info_en: Joi.string().required(),
+    info_ar: Joi.string().required(),
+
+    address: Joi.string().min(5).max(255).required(),
+    coordinates: Joi.string().required(),
+    contact_email: Joi.string().email().required(),
+    contact_phone: Joi.string()
+    .pattern(/^01[0-9]{9}$/)
+    .required(),
+    industry_id: Joi.string().uuid().required(),
+    web_url: Joi.string().uri().allow(null, ""),
+    logo:fields_files_schema.max(1),
+    banner:fields_files_schema.max(1),
+    gallery:fields_files_schema.max(10)
 });
 
-const updateUserSchemaVal = Joi.object({
-    username: Joi.string().min(2).max(20),
-    email: Joi.string().email(),
-    role_id: Joi.string().hex().length(24),
-    password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/),
+const update_factory_schema = Joi.object({
+    id: Joi.string().uuid().required(),
+    name_en: Joi.string().min(2).max(100),
+    name_ar: Joi.string().min(2).max(100),
+    info_en: Joi.string(),
+    info_ar: Joi.string(),
+    address: Joi.string().min(5).max(255),
+    coordinates: Joi.string()
+        .pattern(/^-?\d{1,2}\.\d+,\s?-?\d{1,3}\.\d+$/)
+        .messages({
+            "string.pattern.base": "coordinates must be in format: lat,lng (example: 30.2992,31.7421)"
+        }),
+    contact_email: Joi.string().email(),
+    contact_phone: Joi.string()
+        .pattern(/^\+?[1-9]\d{7,14}$/)
+        .messages({
+            "string.pattern.base": "contact_phone must be a valid international phone number"
+        }),
+    industry_id: Joi.string().uuid(),
+    web_url: Joi.string().uri().allow(null, ""),
+    logo:fields_files_schema.max(1),
+    banner:fields_files_schema.max(1),
+    gallery:fields_files_schema.max(10)
 }).min(1); // At least one field is required for update
 
-const param_id_schema_val = Joi.object({
-    id: Joi.string().hex().length(24).required(),
+const id_params_schema = Joi.object({
+    id: Joi.string().uuid().required(),
 });
 
 module.exports = {
-    createUserSchemaVal,
-    updateUserSchemaVal,
-    param_id_schema_val,
+    create_factory_schema,
+    update_factory_schema,
+    id_params_schema
 };

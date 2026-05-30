@@ -13,12 +13,12 @@ const createUserSchemaVal = Joi.object({
 const updateUserSchemaVal = Joi.object({
     username: Joi.string().min(2).max(20),
     email: Joi.string().email(),
-    role_id: Joi.string().hex().length(24),
+    role_id: Joi.string(),
     password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/),
 }).min(1); // At least one field is required for update
 
 const param_id_schema_val = Joi.object({
-    id: Joi.string().hex().length(24).required(),
+    id: Joi.string().required(),
 });
 
 module.exports = {

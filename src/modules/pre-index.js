@@ -3,9 +3,12 @@ const rolePermissionRoute=require('./RolePermission/role_permissions.routes');
 const industryRoutes=require('./Industry/industry.routes');
 const categoriesRoutes=require('./Category/category.routes');
 const companyRoutes=require('./Company/company.routes');
+const factoryRoutes=require('./Factory/factory.routes');
 const {Auth} = require("../middlewares/auth");
 const fileRouter = require('./File/file.routes.js');
+const { get_device_info } = require('../../utils/commons.js');
 module.exports=(app,prefix)=>{
+    app.use(get_device_info);
     app.use(`/${prefix}/auth`, authRoutes);
     app.use(`/${prefix}/role-permissions`, rolePermissionRoute);
     app.use(`/${prefix}/industry`, industryRoutes);
@@ -13,4 +16,5 @@ module.exports=(app,prefix)=>{
     // add an middleware for file protection for only the frontend which has a special api_token, later.
     app.use(`/${prefix}/files`, fileRouter);
     app.use(`/${prefix}/company`, companyRoutes);
+    app.use(`/${prefix}/factory`, factoryRoutes);
 }

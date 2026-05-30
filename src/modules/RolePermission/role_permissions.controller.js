@@ -108,6 +108,9 @@ const deleteRole = catchError(async (req, res, next) => {
     if (!role) {
         return next({ status: 404, message: req.t('ROLE.NOT_FOUND') });
     }
+    if (role.name_en.toLowerCase() === 'admin'|| role.name_en === 'company'|| role.name_en === 'factory') {
+        return next(new AppError(req.t('ROLE.CANNOT_DELETE_SPECIAL'),400));
+    }
     // Check if role has associated users
     const associatedUsers = await userModel.findAll({ where: { role_id: id } });
     console.log("Associated users with role:", associatedUsers.length);
@@ -122,6 +125,9 @@ const forcedDeleteRole = catchError(async (req, res, next) => {
     const role = await Role.findByPk(id);
     if (!role) {
         return next({ status: 404, message: req.t('ROLE.NOT_FOUND') });
+    }
+    if (role.name_en.toLowerCase() === 'admin'|| role.name_en === 'company'|| role.name_en === 'factory') {
+        return next(new AppError(req.t('ROLE.CANNOT_DELETE_SPECIAL'),400));
     }
     // Check if role has associated users
     const associatedUsers = await userModel.findAll({ where: { role_id: id } });

@@ -18,8 +18,8 @@
   "ROLE": {
     "NOT_FOUND": "الدور غير موجود",
     "ALREADY_EXISTS": "الدور موجود بالفعل",
-    "HAS_ASSOCIATED_USERS": "لا يمكن حذف الدور لأنه مرتبط بمستخدمين"
-  },
+    "HAS_ASSOCIATED_USERS": "لا يمكن حذف الدور لأنه مرتبط بمستخدمين",
+    "CANNOT_DELETE_SPECIAL": "لا يمكن حذف الأدوار النظامية المحددة مسبقًا."},
 
   "PERMISSION": {
     "SOME_NOT_FOUND": "بعض الصلاحيات غير موجودة",
@@ -30,13 +30,17 @@
     "INVALID": "رمز التحقق غير صحيح",
     "EXPIRED": "انتهت صلاحية رمز التحقق",
     "SENT": "تم إرسال رمز التحقق إلى بريدك الإلكتروني/رقم هاتفك",
-    "VERIFIED": "تم التحقق من رمز التحقق بنجاح"
+    "VERIFIED": "تم التحقق من رمز التحقق بنجاح",
+    "EMAIL_ALREADY_VERIFIED": "تم التحقق من البريد الإلكتروني مسبقًا",
+    "PHONE_ALREADY_VERIFIED": "تم التحقق من رقم الهاتف مسبقًا",
+    "VERIFIED_SUCCESSFULLY": "تم التحقق من رمز التحقق بنجاح"
   },
   "AUTH": {
     "ACCOUNT_SUSPENDED": "تم توقف الحساب يرجى الاتصال بالدعم",
     "UNAUTHORIZED": "غير مصرح لك",
     "ACCESS_DENIED": "غير مسموح لك",
     "MISSING": "رمز المصادقة مفقود",
+    "INVALID_CREDENTIALS": "رقم الهاتف أو كلمة المرور غير صحيحة",
     "SYNC_SUCCESS": "تم مزامنة بيانات المستخدم بنجاح"
   },
   
@@ -74,11 +78,13 @@
   "CATEGORY_INVALID_PARENT": "التصنيف الرئيسي غير صحيح",
   "CATEGORY_HAS_CHILDREN": "لا يمكن حذف التصنيف لأنه يحتوي على تصنيفات فرعية",
 
-  "FACTORY_NOT_FOUND": "المصنع غير موجود",
-  "FACTORY_ALREADY_EXISTS": "المصنع موجود بالفعل",
-  "FACTORY_NOT_APPROVED": "المصنع لم يتم اعتماده بعد",
-  "FACTORY_BLOCKED": "تم حظر المصنع",
-
+  "FACTORY": {
+    "NOT_FOUND": "المصنع غير موجود",
+    "EMAIL_ALREADY_EXISTS": "البريد الإلكتروني للمصنع مستخدم بالفعل",
+    "PHONE_ALREADY_EXISTS": "رقم هاتف المصنع مستخدم بالفعل",
+    "CREATION_FAILED": "فشل في إنشاء المصنع. يرجى المحاولة مرة أخرى.",
+    "NO_FACTORIES_FOUND": "لم يتم العثور على مصانع"
+  },
   "COMPANY_NOT_FOUND": "الشركة غير موجودة",
   "COMPANY_ALREADY_EXISTS": "الشركة موجودة بالفعل",
   "COMPANY_NOT_APPROVED": "الشركة لم يتم اعتمادها بعد",
@@ -126,7 +132,10 @@
     "NOT_FOUND": "الملف غير موجود",
     "FETCH_ERROR": "حدث خطأ أثناء جلب الملف",
     "UPLOAD_FAILED": "فشل رفع الملف",
-    "INVALID_TYPE": "نوع الملف غير صحيح"
+    "INVALID_TYPE": "نوع الملف غير صحيح",
+    "GALLERY_IMAGE_UPLOAD_FAILED_NOTHING_SAVED": "فشل في رفع صورة المعرض. لم يتم حفظ أي شيء.",
+    "LOGO_UPLOAD_FAILED_NOTHING_SAVED": "فشل في رفع الشعار. لم يتم حفظ أي شيء.",
+    "BANNER_UPLOAD_FAILED_NOTHING_SAVED": "فشل في رفع البانر. لم يتم حفظ أي شيء."
   },
 
   "VALIDATION_ERROR": "خطأ في التحقق من البيانات",

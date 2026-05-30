@@ -24,6 +24,7 @@
 
   "FACTORY_CREATED": "Factory created successfully",
   "FACTORY_FETCHED": "Factory retrieved successfully",
+  "FACTORIES_FETCHED": "Factories retrieved successfully",
   "FACTORY_UPDATED": "Factory updated successfully",
   "FACTORY_DELETED": "Factory deleted successfully",
 

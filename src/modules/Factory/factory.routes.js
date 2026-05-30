@@ -1,26 +1,28 @@
 const express = require("express");
-const validation = require("../../middlewares/validation");
 // const authMiddleware = require("../../middlewares/auth");
-
-const userController = require('./user.controller');
-const userVal = require('./user.validation');
-
-const userRouter = express.Router();
+const factory_controller = require("./factory.controller");
+const { uploadFields } = require("../../services/multer/Uploadfile(s).js");
+const  validation  = require("../../middlewares/validation");
+const {create_factory_schema, update_factory_schema, id_params_schema} = require("./factory.validation");
+const factory_router = express.Router();
 
 /**
  * Route: /
  * Description: Create a new user or get all users
  * Methods: POST, GET
  */
-userRouter.route('/')
+factory_router.route('/')
     .post(
-        //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.createUserSchemaVal), // Validate request body
-        userController.addUser // Controller to handle user creation
+        uploadFields([
+            { name: 'logo', maxCount: 1 },
+            { name: 'banner', maxCount: 1 },
+            { name: 'gallery', maxCount: 20 }
+        ]),
+        validation(create_factory_schema), // Validation middleware for user creation
+        factory_controller.add_factory // Controller to handle user creation
     )
     .get(
-        //authMiddleware.Authenticate, // Authenticate the user
-        userController.getAllUsers // Controller to fetch all users
+        factory_controller.get_all_factories // Controller to fetch all users
     );
 
 /**
@@ -28,21 +30,23 @@ userRouter.route('/')
  * Description: Get, update, or delete a user by ID
  * Methods: GET, PUT, DELETE
  */
-userRouter.route('/:id')
+factory_router.route('/:id')
     .get(
-        //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.param_id_schema_val), // Validate ID parameter
-        userController.getSingleUser // Controller to fetch a single user
+        validation(id_params_schema), // Validation middleware for ID parameter
+        factory_controller.get_factory_by_id // Controller to fetch a single user
     )
-    .put(
-        //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.updateUserSchemaVal), // Validate request body
-        userController.updateUser // Controller to update user details
+    .patch(
+        uploadFields([
+            { name: 'logo', maxCount: 1 },
+            { name: 'banner', maxCount: 1 },
+            { name: 'gallery', maxCount: 20 }
+        ]),
+        validation(update_factory_schema), // Validation middleware for user updates
+        factory_controller.update_factory // Controller to update user details
     )
     .delete(
-        //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.param_id_schema_val), // Validate ID parameter
-        userController.deleteUser // Controller to delete a user
+        validation(id_params_schema), // Validation middleware for ID parameter
+        factory_controller.delete_factory // Controller to delete a user
     );
 
-module.exports = userRouter;
+module.exports = factory_router;

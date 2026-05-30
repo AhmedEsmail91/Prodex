@@ -14,9 +14,9 @@ module.exports = (sequelize, DataTypes) => {
       primaryKey: true,
     },
     factory_id: DataTypes.UUID,
+    file_id: DataTypes.UUID,
     title: DataTypes.STRING,
     description: DataTypes.STRING,
-    attachment: DataTypes.UUID,
     releasedAt: DataTypes.DATE
   }, {
     sequelize,

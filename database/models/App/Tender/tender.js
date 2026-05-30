@@ -1,13 +1,50 @@
 'use strict';
+const { t } = require('i18next');
 const {
   Model
 } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
   class Tender extends Model {
     static associate(models) {
+      this.belongsTo(models.Category, {
+        foreignKey: 'category_id',
+        as: 'category'
+      });
+      this.belongsTo(models.Industry, {
+        foreignKey: 'industry_id',
+        as: 'industry',
+        through: models.Category
+      });
+      
+      this.hasMany(models.TenderAttachments, {
+        foreignKey: 'tender_id',
+        as: 'attachments'
+      });
+      this.belongsTo(models.Company, {
+        foreignKey: 'company_id',
+        as: 'company'
+      });
+      this.belongsTo(models.User, {
+        foreignKey: 'created_by',
+        as: 'creator'
+      });
     }
   }
   Tender.init({
+    id:{
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    company_id:{
+      type: DataTypes.UUID,
+      references: {
+        model: 'Companies',
+        key: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'SET NULL'
+    },
     title: {
       type: DataTypes.STRING
     },
@@ -58,8 +95,14 @@ module.exports = (sequelize, DataTypes) => {
       onUpdate: 'CASCADE',
       onDelete: 'SET NULL'
     },
-    attachment_array: {
-      type: DataTypes.ARRAY(DataTypes.UUID)
+    created_by:{
+      type: DataTypes.UUID,
+      references: {
+        model: 'Users',
+        key: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'SET NULL'
     },
     createdAt: {
       allowNull: false,
