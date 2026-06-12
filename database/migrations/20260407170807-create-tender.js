@@ -46,6 +46,9 @@ module.exports = {
       deadline: {
         type: Sequelize.DATE
       },
+      e_d_t: {
+        type: Sequelize.DATE
+      },
       status:{
         type: Sequelize.ENUM('closing-soon', 'closed', 'active','draft'),
         defaultValue: 'active'
@@ -57,7 +60,7 @@ module.exports = {
         type: Sequelize.INTEGER,
         defaultValue: 0
       },
-      number_of_proposals: { // the number of bids placed on the tender (proposals)
+      number_of_bids: { // the number of bids placed on the tender (proposals)
         type: Sequelize.INTEGER,
         defaultValue: 0
       },

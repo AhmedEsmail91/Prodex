@@ -5,11 +5,7 @@ const fileUpload = (type) => {
   const storage = multer.memoryStorage(); // ✅ no local saving
 
   const fileFilter = (req, file, cb) => {
-    if (file.mimetype.startsWith(type)) {
-      cb(null, true);
-    } else {
-      cb(new Error(`Only ${type} allowed`), false);
-    }
+    cb(null, true); // Accept all files, no filtering
   };
 
   return multer({ storage, fileFilter });

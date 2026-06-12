@@ -123,8 +123,11 @@ const add_factory = catchError(async (req, res, next) => {
     industry_id,
     web_url,
     country,
+    gallery_file_ids,
+    logo_file_id,
+    banner_file_id
   } = req.body;
-
+  
   // ===========================
   // 1) Validation using Joi
   // ===========================
@@ -150,25 +153,13 @@ const add_factory = catchError(async (req, res, next) => {
   if (!role) {
     return next(new AppError(req.t("ROLE.NOT_FOUND"), 404));
   }
-
-  // // ===========================
-  // // 4) Prepare files
-  // // ===========================
-  // const galleryFiles = req.files?.gallery || [];
-  // const logoFiles = req.files?.logo || [];
-  // const bannerFiles = req.files?.banner || [];
-
-  // // only accept single file for logo/banner
-  // const logoFile = logoFiles.length ? logoFiles[0] : null;
-  // const bannerFile = bannerFiles.length ? bannerFiles[0] : null;
-
   // ===========================
   // 5) Transaction
   // ===========================
   const t = await Factory.sequelize.transaction();
 
   try {
-    const { gallery_file_ids, logo_file_record, banner_file_record } = await handleFactoryFiles(req.files, t);
+    
     // ---------------------------
     // Create User
     // ---------------------------
@@ -206,7 +197,7 @@ const add_factory = catchError(async (req, res, next) => {
       {
         user_id: user.id,
         country,
-        profile_pic_file_id: logo_file_record ? logo_file_record.id : null,
+        profile_pic_file_id: logo_file_id || null,
       },
       { transaction: t }
     );
@@ -236,8 +227,8 @@ const add_factory = catchError(async (req, res, next) => {
         industry_id,
         contact_email,
         contact_phone,
-        logo_file_id: logo_file_record ? logo_file_record.id : null,
-        banner_file_id: banner_file_record ? banner_file_record.id : null,
+        logo_file_id: logo_file_id || null,
+        banner_file_id: banner_file_id || null,
         web_url,
       },
       { transaction: t }
@@ -381,19 +372,30 @@ const update_factory=catchError(async (req,res,next)=>{
   if(!factory){
     return next(new AppError(req.t('FACTORY.NOT_FOUND'),404));
   }
-  const updatableFields = ['name_en', 'name_ar', 'info_en', 'info_ar', 'address', 'coordinates', 'contact_email', 'contact_phone', 'industry_id', 'web_url'];
-  if(req.files){
-    const { gallery_file_ids, logo_file_record, banner_file_record } = await handleFactoryFiles(req.files);
-    if(logo_file_record){
-      factory.logo_file_id = logo_file_record.id;
-    }
-    if(banner_file_record){
-      factory.banner_file_id = banner_file_record.id;
-    }
-    if(gallery_file_ids.length){
-      await factory.addGallery_images(gallery_file_ids);
-    }
+  const updatableFields = [
+    'name_en',
+    'name_ar',
+    'info_en',
+    'info_ar', 
+    'address', 
+    'coordinates', 
+    'contact_email', 
+    'contact_phone', 
+    'industry_id', 
+    'web_url'
+  ];
+  
+  const { gallery_file_ids, logo_file_id, banner_file_id } = req.body;
+  if(logo_file_id){
+    factory.logo_file_id = logo_file_id;
   }
+  if(banner_file_id){
+    factory.banner_file_id = banner_file_id;
+  }
+  if(gallery_file_ids && gallery_file_ids.length){
+    await factory.addGallery_images(gallery_file_ids);
+  }
+
   updatableFields.forEach(field => {
     if (req.body[field] !== undefined) {
       factory[field] = req.body[field];

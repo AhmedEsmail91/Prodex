@@ -38,6 +38,7 @@
   "AUTH": {
     "ACCOUNT_SUSPENDED": "تم توقف الحساب يرجى الاتصال بالدعم",
     "UNAUTHORIZED": "غير مصرح لك",
+    "TOKEN_EXPIRED": "انتهت صلاحية الرمز",
     "ACCESS_DENIED": "غير مسموح لك",
     "MISSING": "رمز المصادقة مفقود",
     "INVALID_CREDENTIALS": "رقم الهاتف أو كلمة المرور غير صحيحة",
@@ -72,11 +73,13 @@
   "INDUSTRY_NOT_FOUND": "المجال غير موجود",
   "INDUSTRY_ALREADY_EXISTS": "المجال موجود بالفعل",
 
-  "CATEGORY_NOT_FOUND": "التصنيف غير موجود",
-  "CATEGORY_ALREADY_EXISTS": "التصنيف موجود بالفعل",
-  "CATEGORY_PARENT_NOT_FOUND": "التصنيف الرئيسي غير موجود",
-  "CATEGORY_INVALID_PARENT": "التصنيف الرئيسي غير صحيح",
-  "CATEGORY_HAS_CHILDREN": "لا يمكن حذف التصنيف لأنه يحتوي على تصنيفات فرعية",
+  "CATEGORY": {
+    "NOT_FOUND": "التصنيف غير موجود",
+    "ALREADY_EXISTS": "التصنيف موجود بالفعل",
+    "PARENT_NOT_FOUND": "التصنيف الرئيسي غير موجود",
+    "INVALID_PARENT": "التصنيف الرئيسي غير صحيح",
+    "HAS_CHILDREN": "لا يمكن حذف التصنيف لأنه يحتوي على تصنيفات فرعية"
+  },
 
   "FACTORY": {
     "NOT_FOUND": "المصنع غير موجود",
@@ -96,12 +99,17 @@
   "PRODUCT_OUT_OF_STOCK": "المنتج غير متوفر في المخزون",
   "PRODUCT_INVALID_CATEGORY": "تصنيف المنتج غير صحيح",
 
-  "TENDER_NOT_FOUND": "المناقصة غير موجودة",
-  "TENDER_ALREADY_EXISTS": "المناقصة موجودة بالفعل",
-  "TENDER_CLOSED": "تم إغلاق المناقصة",
-  "TENDER_EXPIRED": "انتهت مدة المناقصة",
-  "TENDER_INVALID_STATUS": "حالة المناقصة غير صحيحة",
-  "TENDER_ALREADY_APPLIED": "لقد قمت بالتقديم على هذه المناقصة مسبقًا",
+  "TENDER": {
+    "CREATION_FAILED": "فشل في إنشاء المناقصة. يرجى المحاولة مرة أخرى.",
+    "NOT_FOUND": "المناقصة غير موجود",
+    "ALREADY_EXISTS": "المناقصة موجودة بالفعل",
+    "CLOSED": "تم إغلاق المناقصة",
+    "EXPIRED": "انتهت مدة المناقصة",
+    "INVALID_STATUS": "حالة المناقصة غير صحيحة",
+    "ALREADY_APPLIED": "لقد قمت بالتقديم على هذه المناقصة مسبقًا",
+    "ATTACHMENT_UPLOAD_FAILED": "فشل في رفع المرفق. يرجى المحاولة مرة أخرى.",
+    "DELETE_FORBIDDEN": "لا يمكن حذف المناقصة لأنها تحتوي على طلبات عروض أسعار مرتبطة"
+  },
 
   "RFQ_NOT_FOUND": "طلب عرض السعر غير موجود",
   "RFQ_ALREADY_EXISTS": "طلب عرض السعر موجود بالفعل",

@@ -149,7 +149,7 @@ const syncAuthUser = catchError(async (req, res, next) => {
         }
     });
 
-    const [authProvider] = await UserAuthProvider.findOrCreate({
+    const [authProvider, created] = await UserAuthProvider.findOrCreate({
         where: {
             user_id: user.id,
             provider: "firebase"
@@ -168,7 +168,7 @@ const syncAuthUser = catchError(async (req, res, next) => {
         provider_uid: uid || authProvider.provider_uid,
         firebase_provider,
         email_verified: authProvider.email_verified || !!email_verified,
-        phone_verified: authProvider.phone_verified
+        phone_verified: created ? false : authProvider.phone_verified
     });
 
     if (picture && !profile.profile_pic_file_id) {

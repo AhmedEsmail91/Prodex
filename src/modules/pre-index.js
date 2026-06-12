@@ -4,6 +4,7 @@ const industryRoutes=require('./Industry/industry.routes');
 const categoriesRoutes=require('./Category/category.routes');
 const companyRoutes=require('./Company/company.routes');
 const factoryRoutes=require('./Factory/factory.routes');
+const tenderRoutes=require('./Tender/tender.routes');
 const {Auth} = require("../middlewares/auth");
 const fileRouter = require('./File/file.routes.js');
 const { get_device_info } = require('../../utils/commons.js');
@@ -17,4 +18,5 @@ module.exports=(app,prefix)=>{
     app.use(`/${prefix}/files`, fileRouter);
     app.use(`/${prefix}/company`, companyRoutes);
     app.use(`/${prefix}/factory`, factoryRoutes);
+    app.use(`/${prefix}/tender`, tenderRoutes); 
 }

@@ -4,9 +4,12 @@ const helmet = require('helmet');
 const compression = require('compression');
 const multer = require('multer');
 const bodyParser = require('body-parser');
+const { middleware,i18next } = require("./../src/middlewares/i18n");
+
 module.exports = (app) => {
     app.use(express.json());
     app.use(bodyParser.urlencoded({ extended: true }));
+    app.use(middleware.handle(i18next));
     app.use(cors({
         origin: '*',
         // methods: 'GET, POST, PUT, DELETE, OPTIONS',

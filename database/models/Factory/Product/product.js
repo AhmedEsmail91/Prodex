@@ -5,6 +5,20 @@ const {
 module.exports = (sequelize, DataTypes) => {
   class Product extends Model {
     static associate(models) {
+      this.belongsTo(models.Factory, {
+        foreignKey: 'factory_id',
+        as: 'factory'
+      });
+      this.belongsTo(models.Category, {
+        foreignKey: 'category_id',
+        as: 'category'
+      });
+      this.belongsToMany(models.Files, {
+        through: models.ProductAttachments,
+        foreignKey: 'product_id',
+        otherKey: 'file_id',
+        as: 'images'
+      });
     }
   }
   Product.init({
@@ -13,6 +27,15 @@ module.exports = (sequelize, DataTypes) => {
       primaryKey: true,
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4
+    },
+    factory_id:{
+      type: DataTypes.UUID,
+      references: {
+        model: 'Factories',
+        key: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'SET NULL'
     },
     title_en: {
       type: DataTypes.STRING,

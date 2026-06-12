@@ -15,8 +15,17 @@ module.exports = {
       key: {
         type: Sequelize.STRING
       },
-      type: {
+      mime_type: {
         type: Sequelize.STRING
+      },
+      url: {
+        type: Sequelize.TEXT
+      },
+      size: {
+        type: Sequelize.INTEGER
+      },
+      status: {
+        type: Sequelize.ENUM('pending', 'uploaded', 'failed')
       },
       createdAt: {
         allowNull: false,

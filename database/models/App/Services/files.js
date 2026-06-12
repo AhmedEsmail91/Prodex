@@ -5,6 +5,12 @@ const {
 module.exports = (sequelize, DataTypes) => {
   class Files extends Model {
     static associate(models) {
+      this.belongsToMany(models.Tender, {
+        through: models.TenderAttachments,
+        foreignKey: 'file_id',
+        otherKey: 'tender_id',
+        as: 'tenders'
+      });
     }
   }
   Files.init({
@@ -15,7 +21,10 @@ module.exports = (sequelize, DataTypes) => {
     },
     name: DataTypes.STRING,
     key: DataTypes.STRING,
-    type: DataTypes.STRING,
+    url: DataTypes.TEXT,
+    mime_type: DataTypes.STRING,
+    size: DataTypes.INTEGER,
+    status:DataTypes.ENUM('pending', 'uploaded', 'failed'),
     deletedAt: DataTypes.DATE 
   }, {
     sequelize,

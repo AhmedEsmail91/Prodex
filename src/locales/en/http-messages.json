@@ -47,6 +47,7 @@
 
   "TENDER_CREATED": "Tender created successfully",
   "TENDER_FETCHED": "Tender retrieved successfully",
+  "TENDERS_FETCHED": "Tenders retrieved successfully",
   "TENDER_UPDATED": "Tender updated successfully",
   "TENDER_DELETED": "Tender deleted successfully",
   "TENDER_CLOSED": "Tender closed successfully",

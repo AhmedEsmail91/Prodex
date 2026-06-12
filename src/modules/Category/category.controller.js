@@ -19,27 +19,8 @@ const AppError = require("../../../utils/errors/AppError.js");
 // Create Category (or sub-category if parent_id provided)
 const add_category_or_subcategory = catchError(async (req, res) => {
   
-  const { name_en, name_ar, description_en, description_ar, parent_id, industry_id } = req.body;
-  let image = req.files?.image?.[0] || null;
-
-  if (image) {
-    try {
-      console.log("Uploading image to S3...");
-      const s3Response = await uploadToS3(image, "categories-and-subcategories/images");
-      req.body.key = s3Response; // Store the S3 key as the image ID
-      console.log("Uploaded file to S3 with key:", req.body.key);
-      const fileRecord=await Files.create({
-        name: image.originalname,
-        key: req.body.key,
-        type: image.mimetype
-      },{returning:true});
-      req.body.image_id =fileRecord.id; // Use the S3 key as the image_id for the category
-    } catch (err) {
-      console.error("Error uploading image to S3:", err);
-      return next(new AppError(req.t("CATEGORY.IMAGE_UPLOAD_FAILED"), 500));
-    }
-  }
-
+  const { name_en, name_ar, description_en, description_ar, parent_id, industry_id, image_id } = req.body;
+  
   const industryId = industry_id || await Category.findOne({ where: { id: parent_id } })
     .then(parentCategory => parentCategory ? parentCategory.industry_id : null);
 
@@ -139,29 +120,14 @@ const update_category = catchError(async (req, res) => {
       message: req.t("http-messages:CATEGORY_NOT_FOUND")
     });
   }
-  const { name_en, name_ar, description_en, description_ar, parent_id, industry_id } = req.body;
-  if(req.files?.image?.[0]) {
-    const image = req.files.image[0];
-    try {
-      const s3Response = await uploadToS3(image, "categories-and-subcategories/images");
-      const key = s3Response; // Store the S3 key as the image ID
-      const fileRecord = await Files.create({
-        name: image.originalname,
-        key,
-        type: image.mimetype
-      },{returning:true});
-      category.image_id = fileRecord.id; // Update the category's image_id
-    } catch (err) {
-      console.error("Error uploading image to S3:", err);
-      return next(new AppError(req.t("CATEGORY.IMAGE_UPLOAD_FAILED"), 500));
-    }
-  }
+  const { name_en, name_ar, description_en, description_ar, parent_id, industry_id,image_id } = req.body;
   category.name_en = name_en || category.name_en;
   category.name_ar = name_ar || category.name_ar;
   category.description_en = description_en || category.description_en;
   category.description_ar = description_ar || category.description_ar;
   category.parent_id = parent_id !== undefined ? parent_id : category.parent_id;
   category.industry_id = industry_id !== undefined ? industry_id : category.industry_id;
+  category.image_id = image_id !== undefined ? image_id : category.image_id;
   await category.save();
   res.status(200).json({
     message: req.t("http-messages:CATEGORY_UPDATED"),

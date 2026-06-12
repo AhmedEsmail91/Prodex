@@ -421,14 +421,9 @@ const verifyOTP = catchError(async (req, res, next) => {
             }
         });
         if (user.auth_provider.phone_verified) {
-            // if the phone verified then generate a new token with the updated email_verified status
-
-            // saving the token in the db accessToken 
             res.status(200).json({
                 message: req.t("OTP.VERIFIED_SUCCESSFULLY"),
-                token
             });
-
         }
     } else if (type === "phone") {
         await UserAuthProvider.update({

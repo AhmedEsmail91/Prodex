@@ -46,6 +46,7 @@
 
   "TENDER_CREATED": "تم إنشاء المناقصة بنجاح",
   "TENDER_FETCHED": "تم جلب المناقصة بنجاح",
+  "TENDERS_FETCHED": "تم جلب المناقصات بنجاح",
   "TENDER_UPDATED": "تم تحديث المناقصة بنجاح",
   "TENDER_DELETED": "تم حذف المناقصة بنجاح",
   "TENDER_CLOSED": "تم إغلاق المناقصة بنجاح",

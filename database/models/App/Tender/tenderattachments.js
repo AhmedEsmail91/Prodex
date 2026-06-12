@@ -23,13 +23,17 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   TenderAttachments.init({
+    id:{
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
     tender_id: DataTypes.UUID,
     file_id: DataTypes.UUID,
     note: DataTypes.STRING
   }, {
     sequelize,
     timestamps: true,
-    paranoid: true,
     modelName: 'TenderAttachments',
   });
   return TenderAttachments;

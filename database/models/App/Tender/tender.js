@@ -15,10 +15,15 @@ module.exports = (sequelize, DataTypes) => {
         as: 'industry',
         through: models.Category
       });
-      
-      this.hasMany(models.TenderAttachments, {
+      this.hasMany(models.QuoteRequest, {
         foreignKey: 'tender_id',
-        as: 'attachments'
+        as: 'rfqs'
+      });
+      this.belongsToMany(models.Files, {
+        through: models.TenderAttachments,
+        foreignKey: 'tender_id',
+        otherKey: 'file_id',
+        as: 'files'
       });
       this.belongsTo(models.Company, {
         foreignKey: 'company_id',
@@ -27,6 +32,10 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsTo(models.User, {
         foreignKey: 'created_by',
         as: 'creator'
+      });
+      this.hasMany(models.TenderOffers, {
+        foreignKey: 'tender_id',
+        as: 'offers'
       });
     }
   }
@@ -72,17 +81,24 @@ module.exports = (sequelize, DataTypes) => {
     deadline: {
       type: DataTypes.DATE
     },
+    e_d_t: {
+      type: DataTypes.DATE
+    },
     status: {
       type: DataTypes.ENUM('closing-soon', 'closed', 'active', 'draft')
     },
     published_at: {
       type: DataTypes.DATE
     },
+    republish_count: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0
+    },
     number_of_bids: {
       type: DataTypes.INTEGER,
       defaultValue: 0
     },
-    views: {
+    views_number: {
       type: DataTypes.INTEGER,
       defaultValue: 0
     },
@@ -113,14 +129,14 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.DATE
     },
     deletedAt: {
-      type: DataTypes.DATE
+      type: DataTypes.DATE,
+      allowNull: true
     }
   }, {
     sequelize,
     timestamps: true,
     paranoid: true,
-    modelName: 'Tender',
-    paranoid: true
+    modelName: 'Tender'
   });
   return Tender;
 };

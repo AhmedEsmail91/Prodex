@@ -9,7 +9,7 @@ const signupSchemaVal = Joi.object({
     industry_id: Joi.string().uuid().required(),
     company_size: Joi.string().required(),
     country: Joi.string().required(),
-    coordinates: Joi.string().pattern(/^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/).required(),
+    coordinates: Joi.string().pattern(/^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/).optional(),
     password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/).required(),
 }) // Require either role or mode, but not both
 const signinSchemaVal = Joi.object({ 

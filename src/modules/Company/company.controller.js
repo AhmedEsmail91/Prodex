@@ -28,6 +28,7 @@ const addCompany = catchError(async (req, res, next) => {
     f_name,
     l_name,
     email,
+    logo_file_id,
     phone,
     password,
     role,
@@ -75,18 +76,6 @@ const addCompany = catchError(async (req, res, next) => {
     status: "active",
   });
 
-  // get the logo if found in the request and save on s3 it to the company logos folder and save the filename to the database
-  if (req.file) {
-    const key=await uploadToS3(req.file, 'company/logos');
-    console.log("Uploaded file to S3 with key:", key);
-    const name=req.file.originalname;
-    const { id } = await Files.create({
-      name,
-      key,
-      type: "image"
-    },{returning: true});
-    logo_file_id = id;
-  }
   const user_profile = await UserProfiles.create({
     user_id: new_user.id,
     country,
@@ -109,7 +98,7 @@ const addCompany = catchError(async (req, res, next) => {
     contact_email: new_user.email,
     contact_phone: new_user.phone,
     coordinates,
-    logo_file_id: req.file ? logo_file_id : null
+    logo_file_id: logo_file_id || null
   });
   sendEmailWithInitialPassword(new_user.email, 
     `${new_user.f_name} ${new_user.l_name}`, 

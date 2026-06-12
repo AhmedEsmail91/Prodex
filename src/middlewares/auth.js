@@ -42,7 +42,19 @@ exports.Auth = class Auth {
     if (token && typeof token === "string" && token.trim() && token !== "null" && token !== "undefined") {
       const env_secret = process.env.JWT_SECRET_KEY;
       const secret = Buffer.from(env_secret, 'base64');
-      const decoded = jwt.verify(token, secret);
+      let decoded;
+      try {
+        decoded = jwt.verify(token, secret);
+      } catch (err) {
+        if (err && err.name === 'TokenExpiredError') {
+          return res.status(401).json({
+            message: req.t ? req.t("AUTH.TOKEN_EXPIRED") : 'Token expired'
+          });
+        }
+        return res.status(401).json({
+          message: req.t ? req.t("AUTH.UNAUTHORIZED") : 'Unauthorized'
+        });
+      }
       req.auth = decoded; // attach decoded token data
       return next();
     }
