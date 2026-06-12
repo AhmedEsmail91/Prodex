@@ -4,9 +4,6 @@ const {
 const ApiFeatures = require("../../../utils/QueryBuilders/Sequelize_API_Fetchers.js")
 const dataQuery = require("../../../utils/QueryBuilders/dataQuery.js")
 const AppError = require("../../../utils/errors/AppError.js");
-const {
-    uploadToS3
-} = require("../../services/multer/s3Uploader.js");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const {

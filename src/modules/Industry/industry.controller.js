@@ -10,7 +10,7 @@ const {
   sequelize,
 } = require("../../../database/models/index.js")
 const AppError = require("../../../utils/errors/AppError.js");
-const { uploadToS3 } = require("../../services/multer/s3Uploader.js");
+
 
 const getAllIndustries = catchError(async (req, res, next) => {
   const dQuery=new dataQuery();

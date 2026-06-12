@@ -9,7 +9,7 @@ const {
 const AppError = require("../../../utils/errors/AppError.js");
 // S3 Client and helpers
 const s3Client = require("../../../config/s3");
-const { getFileUrl } = require("../../services/multer/s3Uploader.js");
+
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const {PutObjectCommand, HeadObjectCommand} = require("@aws-sdk/client-s3");
 

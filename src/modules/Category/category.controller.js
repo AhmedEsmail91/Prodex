@@ -2,7 +2,7 @@ const { catchError } = require("../../../utils/errors/catchError.js");
 const ApiFeatures = require("../../../utils/QueryBuilders/Sequelize_API_Fetchers.js");
 const dataQuery = require("../../../utils/QueryBuilders/dataQuery.js");
 const { Category, Files } = require("../../../database/models/index.js");
-const { uploadToS3, getFileUrl } = require("../../services/multer/s3Uploader.js");
+
 const AppError = require("../../../utils/errors/AppError.js");
 // StereoType: Controller 
 // id: category.id,
@@ -20,7 +20,6 @@ const AppError = require("../../../utils/errors/AppError.js");
 const add_category_or_subcategory = catchError(async (req, res) => {
   
   const { name_en, name_ar, description_en, description_ar, parent_id, industry_id, image_id } = req.body;
-  
   const industryId = industry_id || await Category.findOne({ where: { id: parent_id } })
     .then(parentCategory => parentCategory ? parentCategory.industry_id : null);
 
@@ -29,7 +28,7 @@ const add_category_or_subcategory = catchError(async (req, res) => {
     name_ar,
     description_en,
     description_ar,
-    image_id: req.body.image_id,
+    image_id: image_id,
     parent_id: parent_id || null,
     industry_id: industryId,
   });
@@ -48,7 +47,7 @@ const get_all_categories = catchError(async (req, res) => {
     {
       model: Files,
       as: "image",
-      attributes: ["name", "key", "type"]
+
     }
   ]
   industry_id && (dQuery.where = { industry_id });
@@ -93,7 +92,7 @@ const get_category_subcategories = catchError(async (req, res) => {
     {
       model: Files,
       as: "image",
-      attributes: ["name", "key", "type"]
+
     }
   ]
   dQuery.where = { parent_id: req.params.id };

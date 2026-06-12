@@ -17,8 +17,6 @@ industry_router.route('/')
         industry_controller.getAllIndustries // Controller to fetch all industries
     )
     .post(
-        // Auth.Authenticate, // Authenticate the user
-        uploadFields([{ name: 'image', maxCount: 1 }]), // Handle logo upload
         validation(industryVal.createIndustrySchemaVal), // Validate request body
         industry_controller.createIndustry // Controller to create a new industry
     );

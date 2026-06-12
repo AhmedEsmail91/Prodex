@@ -7,14 +7,7 @@ const create_category_schema_val = Joi.object({
     description_ar: Joi.string().max(500),
     industry_id: Joi.string().uuid(),
     parent_id: Joi.string().uuid(),
-    image: Joi.array().items(Joi.object({
-        fieldname: Joi.string().required(),
-        originalname: Joi.string().required(),
-        encoding: Joi.string().required(),
-        mimetype: Joi.string().required(),
-        buffer: Joi.binary().required(),
-        size: Joi.number().required()
-    })).max(1).required() // Assuming image is handled separately (e.g., via multer)
+    image_id: Joi.string().uuid().required(),
 }).xor('industry_id', 'parent_id');
 
 
@@ -28,14 +21,7 @@ const update_category_schema_val = Joi.object({
 
     industry_id: Joi.string().uuid(),
     parent_id: Joi.string().uuid(),
-    image: Joi.array().items(Joi.object({
-        fieldname: Joi.string().required(),
-        originalname: Joi.string().required(),
-        encoding: Joi.string().required(),
-        mimetype: Joi.string().required(),
-        buffer: Joi.binary().required(),
-        size: Joi.number().required()
-    })).max(1) // Image is optional for updates
+    image_id: Joi.string().uuid()
 }).external((value) => {
     const hasIndustryId = value.industry_id !== undefined;
     const hasParentId = value.parent_id !== undefined;

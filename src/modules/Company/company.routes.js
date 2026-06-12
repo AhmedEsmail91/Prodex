@@ -4,7 +4,7 @@ const {Auth} = require("../../middlewares/auth");
 
 const companyController = require('./company.controller');
 const companyVal = require('./company.validation');
-const { uploadSingleFile } = require("../../services/multer/Uploadfile(s).js");
+
 
 const companyRouter = express.Router();
 
@@ -16,7 +16,6 @@ const companyRouter = express.Router();
 companyRouter.route('/')
     .post(
         // Auth.Authenticate, // Authenticate the user
-        uploadSingleFile('logo', 'image'), // Handle logo upload
         validation(companyVal.createCompanySchemaVal), // Validate request body
         companyController.addCompany // Controller to handle company creation
     )

@@ -20,7 +20,7 @@ const {
 } = require("../../../database/models/index.js")
 const AppError = require("../../../utils/errors/AppError.js");
 const { sendEmailWithInitialPassword } = require("../../services/emails/sender-config/sendEmail.js");
-const { uploadToS3, getFileUrl } = require("../../services/multer/s3Uploader.js");
+
 
 // helper function to handle file uploads and create file records in DB for Factory.
 const handleFactoryFiles = async (files, t) => {

@@ -6,14 +6,7 @@ const createIndustrySchemaVal = Joi.object({
     name_ar: Joi.string().min(2).max(50).required(),
     description_en: Joi.string().max(255),
     description_ar: Joi.string().max(255),
-    image: Joi.array().items(Joi.object({
-        fieldname: Joi.string().required(),
-        originalname: Joi.string().required(),
-        encoding: Joi.string().required(),
-        mimetype: Joi.string().required(),
-        buffer: Joi.binary().required(),
-        size: Joi.number().required()
-    })).max(1).optional() // Expecting an array of files, but only one file for the image
+    image_id: Joi.string().uuid().required(),
 });
 
 const updateIndustrySchemaVal = Joi.object({
@@ -21,14 +14,7 @@ const updateIndustrySchemaVal = Joi.object({
     name_ar: Joi.string().min(2).max(50),
     description_en: Joi.string().max(255),
     description_ar: Joi.string().max(255),
-    image: Joi.array().items(Joi.object({
-        fieldname: Joi.string().required(),
-        originalname: Joi.string().required(),
-        encoding: Joi.string().required(),
-        mimetype: Joi.string().required(),
-        buffer: Joi.binary().required(),
-        size: Joi.number().required()
-    })).max(1).optional()
+    image_id: Joi.string().uuid(),
 }).min(1); // At least one field is required for update
 
 const param_id_schema_val = Joi.object({

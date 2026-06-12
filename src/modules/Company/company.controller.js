@@ -19,7 +19,7 @@ const AppError = require("../../../utils/errors/AppError.js");
 const crypto = require("crypto");
 const { send } = require("process");
 const { sendEmailWithInitialPassword } = require("../../services/emails/sender-config/sendEmail.js");
-const { uploadToS3, getFileUrl } = require("../../services/multer/s3Uploader.js");
+
 const companyRouter = require("./company.routes.js");
 
 // Add Company

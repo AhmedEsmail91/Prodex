@@ -15,7 +15,6 @@ const categoryRouter = express.Router({ mergeParams: true });
  */
 categoryRouter.route('/')
     .post(
-        uploadFields([{ name: "image", maxCount: 1 }]),
         validation(category_val.create_category_schema_val), // Validate request body
         category_controller.add_category_or_subcategory // Controller to handle user creation
     )

@@ -9,7 +9,10 @@ module.exports = {
       id: UUID(),
       name: 'single-record-name',
       key: 'categories-and-subcategories/images/200.png',
-      type: 'image/png',
+      mime_type: 'image/png',
+      size: 12345,
+      url: 'https://prodex-s3-dev-bucket.s3.eu-central-1.amazonaws.com/categories-and-subcategories/images/200.png',
+      status:"uploaded",
       createdAt: new Date(),
       updatedAt: new Date()
     });
