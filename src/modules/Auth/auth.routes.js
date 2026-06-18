@@ -22,6 +22,7 @@ authRouter.post('/resend-otp', Auth.Authenticate, validation(authVal.resendOTPSc
 
 // authRouter.post('/resetPassword', validation(authVal.resetPasswordRequestVal), authController.resetPasswordRequest);
 // authRouter.patch('/resetUserPassword/:token', validation(authVal.resetUserPasswordVal), authController.resetUserPassword);
+authRouter.patch('/switch-mode', Auth.Authenticate, authController.switch_mode);
 authRouter.post("/logout", Auth.Authenticate, authController.logout);
 authRouter.post('/sync-auth-user', syncAuthUser);
 

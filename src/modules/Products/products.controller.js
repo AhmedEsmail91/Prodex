@@ -4,14 +4,10 @@ const {
 const ApiFeatures = require("../../../utils/QueryBuilders/Sequelize_API_Fetchers.js")
 const dataQuery = require("../../../utils/QueryBuilders/dataQuery.js")
 const {
-  Users,
-  AccessToken,
-  Role,
-  Products,
+  Product,
   Category,
-  Industry,
   Files,
-  Permission
+  Factory
 } = require("../../../database/models/index.js")
 const AppError = require("../../../utils/errors/AppError.js");
 // Product ProtoType:
@@ -25,6 +21,23 @@ const AppError = require("../../../utils/errors/AppError.js");
 //   'production_capacity',
 //   'lead_time_in_days'
 // ]
+// relations:
+// static associate(models) {
+//   Product.belongsTo(models.Factory, {
+//     foreignKey: 'factory_id',
+//     as: 'factory'
+//   });
+//   Product.belongsTo(models.Category, {
+//     foreignKey: 'category_id',
+//     as: 'category'
+//   });
+//   Product.belongsToMany(models.Files, {
+//     through: models.ProductAttachments,
+//     foreignKey: 'product_id',
+//     otherKey: 'file_id',
+//     as: 'images'
+//   });
+// }
 const add_product = catchError(async (req, res, next) => {
   const {
     title_en,
@@ -32,49 +45,17 @@ const add_product = catchError(async (req, res, next) => {
     description_en,
     description_ar,
     category_id,
-    moq,
+    moq, // minimum order quantity
     production_capacity,
     lead_time_in_days,
     images_ids
   } = req.body;
   const {sub, factory_id} = req.auth;
-  // handling files (attachments) if they exist in the request
-  if (req.files && req.files.attachments) {
-    // Use a single DB transaction and upload/save all attachments in parallel
-    const t = await Files.sequelize.transaction();
-    try {
-      const results = await Promise.all(
-      req.files.attachments.map(async (file) => {
-        // If an uploadToS3 helper is available use it, otherwise fall back to local file path as key
-        let key = file.path;
-        const s3Response = await uploadToS3(file, "products/attachments");
-        key = s3Response;
-        const fileRecord = await Files.create({
-          file_name: file.originalname,
-          key,
-          type: file.mimetype,
-        }, { transaction: t });
-        return fileRecord;
-      }));
-      const product = await Products.create({
-        title_en,
-        title_ar,
-        description_en,
-        description_ar,
-        category_id,
-        moq,
-        production_capacity,
-        lead_time_in_days,
-        factory_id
-      }, { transaction: t, returning: true });
-      await t.commit();
-      res.status(201).json({ message: req.t("http-messages:PRODUCT_CREATED"), data: product });
-    } catch (error) {
-      await t.rollback();
-      return next(new AppError(req.t("http-messages:PRODUCT_CREATION_FAILED"), 500));
-    }
-  } else {
-    const product = await Products.create({
+
+  const t=await Product.sequelize.transaction();
+  try {
+    // handling files (attachments) if they exist in the request
+    const product = await Product.create({
       title_en,
       title_ar,
       description_en,
@@ -84,22 +65,130 @@ const add_product = catchError(async (req, res, next) => {
       production_capacity,
       lead_time_in_days,
       factory_id
+    }, {
+      transaction: t
     });
+    await product.setImages(images_ids, {
+      transaction: t
+    });
+    await t.commit();
     res.status(201).json({ message: req.t("http-messages:PRODUCT_CREATED"), data: product });
+  } catch (error) {
+    await t.rollback();
+    throw error;
+    res.status(500).json({ message: req.t("PRODUCT.CREATE_FAILED") });
+
   }
 });
-const get_product = catchError(async (req, res, next) => {
-  // TODO: implement this function to get a single product by id, and include its attachments in the response
+const get_products = catchError(async (req, res, next) => {
+  const dQuery = new dataQuery();
+  const { factory_id } = req.params;
+  factory_id && (dQuery.where = { factory_id });
+  dQuery.include = [
+    {
+      model: Category,
+      as: 'category'
+    },
+    {
+      model: Files,
+      as: 'images',
+      through: { attributes: [] } // Exclude junction table attributes
+    },
+    {
+      model: Factory,
+      as: 'factory'
+    }
+  ];
+  const features = new ApiFeatures(Product, req.query,dQuery)
+    .filtration()
+    .sort()
+    .search(['title_en', 'title_ar','description_en', 'description_ar'])
+    .pagination();
+  const products = await features.execute();
+  if (products.meta.totalResults < 1) {
+    return next(new AppError(req.t("http-messages:PRODUCT_NOT_FOUND"), 404));
+  }
+  res.status(200).json({ message: req.t("http-messages:PRODUCT_FETCHED"), data: products });
 })
+const get_product_by_id = catchError(async (req, res, next) => {
+  const product = await Product.findByPk(req.params.id, {
+    include: [
+      {
+        model: Category,
+        as: 'category'
+      },
+      {
+        model: Files,
+        as: 'images',
+        through: { attributes: [] }
+      },
+      {
+        model: Factory,
+        as: 'factory'
+      }
+    ]
+  });
+  if (!product) {
+    return next(new AppError(req.t("http-messages:PRODUCT_NOT_FOUND"), 404));
+  }
+  res.status(200).json({ message: req.t("http-messages:PRODUCT_FETCHED"), data: product });
+});
 const update_product = catchError(async (req, res, next) => {
-  // TODO: implement this function to update a product by id, and handle attachments if they are included in the request
+  const { id } = req.params;
+  const {
+    title_en,
+    title_ar,
+    description_en,
+    description_ar,
+    category_id,
+    moq, // minimum order quantity
+    production_capacity,
+    lead_time_in_days,
+    images_ids
+  } = req.body;
+  const product = await Product.findByPk(id);
+  if (!product) {
+    return next(new AppError(req.t("http-messages:PRODUCT_NOT_FOUND"), 404));
+  }
+  const t = await Product.sequelize.transaction();
+  try {
+    const updateData = {};
+
+    if (title_en !== undefined) updateData.title_en = title_en;
+    if (title_ar !== undefined) updateData.title_ar = title_ar;
+    if (description_en !== undefined) updateData.description_en = description_en;
+    if (description_ar !== undefined) updateData.description_ar = description_ar;
+    if (category_id !== undefined) updateData.category_id = category_id;
+    if (moq !== undefined) updateData.moq = moq;
+    if (production_capacity !== undefined) updateData.production_capacity = production_capacity;
+    if (lead_time_in_days !== undefined) updateData.lead_time_in_days = lead_time_in_days;
+
+    await product.update(updateData, { transaction: t });
+
+    if (images_ids !== undefined) {
+      await product.setImages(images_ids, { transaction: t });
+    }
+
+    await t.commit();
+  } catch (error) {
+    await t.rollback();
+    throw error;
+  }
+  res.status(200).json({ message: req.t("http-messages:PRODUCT_UPDATED"), data: product });
 });
 const delete_product = catchError(async (req, res, next) => {
-  // TODO: implement this function to delete a product by id, and also delete its attachments from the database and S3 if they exist
+  const { id } = req.params;
+  const product = await Product.findByPk(id);
+  if (!product) {
+    return next(new AppError(req.t("http-messages:PRODUCT_NOT_FOUND"), 404));
+  }
+  await product.destroy();
+  res.status(200).json({ message: req.t("http-messages:PRODUCT_DELETED") });
 });
 module.exports= {
   add_product,
-  get_product,
+  get_products,
+  get_product_by_id,
   update_product,
   delete_product
 };

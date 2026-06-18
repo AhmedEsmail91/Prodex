@@ -51,6 +51,10 @@ module.exports = {
       notes:{
         type: Sequelize.TEXT
       },
+      status: {
+        type: Sequelize.ENUM('pending', 'accepted', 'rejected'),
+        defaultValue: 'pending'
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE

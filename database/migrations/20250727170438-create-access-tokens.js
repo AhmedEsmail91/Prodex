@@ -19,6 +19,16 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
       },
+      role_id:{
+        type: Sequelize.UUID,
+        allowNull: true ,
+        references: {
+          model: 'Roles',
+          key: 'id',
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+      },
       sid: {
         type: Sequelize.UUID,
         allowNull: false,

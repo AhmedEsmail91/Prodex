@@ -21,6 +21,11 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   ProductAttachments.init({
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true
+    },
     product_id: DataTypes.UUID,
     file_id: DataTypes.UUID,
     note: DataTypes.STRING,

@@ -51,6 +51,14 @@
   "TENDER_DELETED": "تم حذف المناقصة بنجاح",
   "TENDER_CLOSED": "تم إغلاق المناقصة بنجاح",
 
+    
+  "TENDER_OFFER_CREATED": "تم إنشاء عرض المناقصة بنجاح",
+  "TENDER_OFFER_FETCHED": "تم جلب عرض المناقصة بنجاح",
+  "TENDER_OFFERS_FETCHED": "تم جلب عروض المناقصات بنجاح",
+  "TENDER_OFFER_UPDATED": "تم تحديث عرض المناقصة بنجاح",
+  "TENDER_OFFER_DELETED": "تم حذف عرض المناقصة بنجاح",
+  "TENDER_OFFER_CLOSED": "تم إغلاق عرض المناقصة بنجاح",
+
   "RFQ_CREATED": "تم إنشاء طلب عرض السعر بنجاح",
   "RFQ_FETCHED": "تم جلب طلب عرض السعر بنجاح",
   "RFQ_UPDATED": "تم تحديث طلب عرض السعر بنجاح",

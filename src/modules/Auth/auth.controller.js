@@ -199,18 +199,19 @@ const signup = catchError(async (req, res, next) => {
         console.error(err);
         return next(new AppError(req.t("USER_CREATION_FAILED"), 500));
     }
+    // TODO: uncomment the following lines on production phase
+    // ? it's implemented using the developer account of email(google) change it from the .env file.
+    // sendOTP(new_user.phone, otps.phone_otp).catch(err => {
+    //     console.error("Failed to send OTP:", err.message);
+    // });
 
-    sendOTP(new_user.phone, otps.phone_otp).catch(err => {
-        console.error("Failed to send OTP:", err.message);
-    });
-
-    sendEmailOTP(
-        new_user.email,
-        `${new_user.f_name} ${new_user.l_name}`,
-        otps.email_otp
-    ).catch(err => {
-        console.error("Failed to send OTP email:", err.message);
-    });
+    // sendEmailOTP(
+    //     new_user.email,
+    //     `${new_user.f_name} ${new_user.l_name}`,
+    //     otps.email_otp
+    // ).catch(err => {
+    //     console.error("Failed to send OTP email:", err.message);
+    // });
 
     return res.status(201).json({
         message: req.t("USER_CREATED"),
@@ -230,7 +231,6 @@ const signin = catchError(async (req, res, next) => {
     if (!["company", "factory"].includes(mode)) {
         return next(new AppError(req.t("ROLE.NOT_FOUND"), 400));
     }
-
     const {
         device_id,
         platform,
@@ -272,13 +272,12 @@ const signin = catchError(async (req, res, next) => {
             }
         ]
     });
-
+    // console.log(user);
     if (!user) {
         return next(new AppError(req.t("AUTH.INVALID_CREDENTIALS"), 401));
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
-
     if (!isPasswordValid) {
         return next(new AppError(req.t("AUTH.INVALID_CREDENTIALS"), 401));
     }
@@ -564,10 +563,52 @@ const logout=catchError(async(req,res,next)=>{
         message: req.t("AUTH.LOGGED_OUT")
     });
 });
+const switch_mode=catchError(async(req,res,next)=>{
+    const auth=req.auth;
+    const {mode}=req.body;
+    const session=await AccessTokens.findOne({
+        where:{
+            user_id: auth.user_id,
+            sid: auth.sid,
+            revoked_at: null
+         }
+    });
+    if(!session){
+        return next(new AppError(req.t("AUTH.SESSION_NOT_FOUND"),404));
+    }
+    const user=await User.findByPk(auth.user_id,{
+        include:[
+            {
+                model:Company,
+                as:"company"
+            },
+            {
+                model:Factory,
+                as:"factory"
+            }
+        ]
+    });
+    if(!user){
+        return next(new AppError(req.t("USER.NOT_FOUND"),404));
+    }
+    // if the mode is factory and the user doesn't have a factory record, or if the mode is company and the user doesn't have a company record, return an error
+    if((mode==="factory" && !user.factory) || (mode==="company" && !user.company)){
+        return next(new AppError(req.t("AUTH.MODE_SWITCH_FAILED"),400));
+    }
+    session.role_id=user.role.id;
+    session.active_mode=mode;
+    session.active_company_id=mode==="company"?user.company.id:null;
+    session.active_factory_id=mode==="factory"?user.factory.id:null;
+    await session.save();
+    return res.status(200).json({
+        message: req.t("AUTH.MODE_SWITCHED")
+    });
+});
 module.exports = {
     verifyOTP,
     logout,
     resend_otp_typed,
     signin,
-    signup
+    signup,
+    switch_mode
 };

@@ -34,7 +34,7 @@ userRouter.route('/:id')
         validation(userVal.param_id_schema_val), // Validate ID parameter
         userController.getSingleUser // Controller to fetch a single user
     )
-    .put(
+    .patch(
         //authMiddleware.Authenticate, // Authenticate the user
         validation(userVal.updateUserSchemaVal), // Validate request body
         userController.updateUser // Controller to update user details

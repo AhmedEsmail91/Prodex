@@ -11,6 +11,12 @@ module.exports = (sequelize, DataTypes) => {
         otherKey: 'tender_id',
         as: 'tenders'
       });
+      this.belongsToMany(models.Product, {
+        through: models.ProductAttachments,
+        as: "products",
+        foreignKey: "file_id",
+        otherKey: "product_id"
+      });
     }
   }
   Files.init({

@@ -35,7 +35,7 @@ companyRouter.route('/')
 //         validation(companyVal.param_id_schema_val), // Validate ID parameter
 //         companyController.getSingleCompany // Controller to fetch a single company
 //     )
-//     .put(
+//     .patch(
 //         //Auth.Authenticate, // Authenticate the user
 //         validation(companyVal.updateCompanySchemaVal), // Validate request body
 //         companyController.updateCompany // Controller to update company details

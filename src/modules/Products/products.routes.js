@@ -2,47 +2,49 @@ const express = require("express");
 const validation = require("../../middlewares/validation");
 // const authMiddleware = require("../../middlewares/auth");
 
-const userController = require('./user.controller');
-const userVal = require('./user.validation');
+const product_controller = require('./products.controller');
+const product_val = require('./products.validation');
+const { Auth } = require("../../middlewares/auth.js");
 
-const userRouter = express.Router();
+const productRouter = express.Router({ mergeParams: true });
 
 /**
  * Route: /
- * Description: Create a new user or get all users
+ * Description: Create a new product or get all products
  * Methods: POST, GET
  */
-userRouter.route('/')
+productRouter.use(Auth.Authenticate); // Apply authentication middleware to all routes in this router
+productRouter.route('/')
     .post(
         //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.createUserSchemaVal), // Validate request body
-        userController.addUser // Controller to handle user creation
+        validation(product_val.create_product_schema_val), // Validate request body
+        product_controller.add_product // Controller to handle product creation
     )
     .get(
         //authMiddleware.Authenticate, // Authenticate the user
-        userController.getAllUsers // Controller to fetch all users
+        product_controller.get_products // Controller to fetch all products
     );
 
 /**
  * Route: /:id
- * Description: Get, update, or delete a user by ID
+ * Description: Get, update, or delete a product by ID
  * Methods: GET, PUT, DELETE
  */
-userRouter.route('/:id')
+productRouter.route('/:id')
     .get(
         //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.param_id_schema_val), // Validate ID parameter
-        userController.getSingleUser // Controller to fetch a single user
+        validation(product_val.param_id_schema_val), // Validate ID parameter
+        product_controller.get_product_by_id // Controller to fetch a single product
     )
-    .put(
+    .patch(
         //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.updateUserSchemaVal), // Validate request body
-        userController.updateUser // Controller to update user details
+        validation(product_val.update_product_schema_val), // Validate request body
+        product_controller.update_product // Controller to update product details
     )
     .delete(
         //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.param_id_schema_val), // Validate ID parameter
-        userController.deleteUser // Controller to delete a user
+        validation(product_val.param_id_schema_val), // Validate ID parameter
+        product_controller.delete_product // Controller to delete a product
     );
 
-module.exports = userRouter;
+module.exports = productRouter;

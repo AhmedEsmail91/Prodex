@@ -60,6 +60,9 @@ module.exports = (sequelize, DataTypes) => {
       onUpdate: 'CASCADE',
       onDelete: 'SET NULL'
     },
+    status:{
+      type: DataTypes.ENUM('pending', 'accepted', 'rejected'),
+    },
     notes: {
       type: DataTypes.TEXT
     }

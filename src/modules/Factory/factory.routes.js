@@ -11,6 +11,7 @@ const factory_router = express.Router();
  * Description: Create a new user or get all users
  * Methods: POST, GET
  */
+factory_router.use("/:factory_id/products", require("../Products/products.routes.js")); // Mount product routes under /factory/:id/products
 factory_router.route('/')
     .post(
         uploadFields([

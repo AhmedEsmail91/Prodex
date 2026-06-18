@@ -52,6 +52,13 @@
   "TENDER_DELETED": "Tender deleted successfully",
   "TENDER_CLOSED": "Tender closed successfully",
 
+  "TENDER_OFFER_CREATED": "Tender offer created successfully",
+  "TENDER_OFFER_FETCHED": "Tender offer retrieved successfully",
+  "TENDER_OFFERS_FETCHED": "Tender offers retrieved successfully",
+  "TENDER_OFFER_UPDATED": "Tender offer updated successfully",
+  "TENDER_OFFER_DELETED": "Tender offer deleted successfully",
+  "TENDER_OFFER_CLOSED": "Tender offer closed successfully",
+
   "RFQ_CREATED": "RFQ created successfully",
   "RFQ_FETCHED": "RFQ retrieved successfully",
   "RFQ_UPDATED": "RFQ updated successfully",

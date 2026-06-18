@@ -117,6 +117,15 @@
     "ATTACHMENT_UPLOAD_FAILED": "Failed to upload attachment. Please try again.",
     "DELETE_FORBIDDEN": "Cannot delete tender with associated RFQs"
   },
+  "TENDER_OFFER": {
+    "STATUS": {
+      "ACCEPTED": "tender offer accepted successfully.",
+      "REJECTED": "tender offer rejected successfully."
+    },
+    "CREATION_FAILED":"Failed to create tender offer. Please try again.",
+    "NOT_FOUND": "Tender offer not found",
+    "ALREADY_EXISTS": "Tender offer already exists"
+  },
 
   "RFQ_NOT_FOUND": "RFQ not found",
   "RFQ_ALREADY_EXISTS": "RFQ already exists",

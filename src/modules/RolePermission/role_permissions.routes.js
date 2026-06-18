@@ -22,7 +22,7 @@ const manage_roles=['role-create','role-read','role-update','role-delete'];
 router.route('/permissions').get(getAllPermissions);
 router.route('/role/:roleId/permissions').get(validation(paramRoleId),getPermissionsByRole);
 router.route('/role').get(getAllRoles).post(validation(addRole),createRole);
-router.route('/role/:id').get(getRoleById).put(updateRole).delete(deleteRole);
+router.route('/role/:id').get(getRoleById).patch(updateRole).delete(deleteRole);
 router.route('/role/:id/force-delete').delete(forcedDeleteRole);
 
 module.exports = router;

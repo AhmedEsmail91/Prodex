@@ -30,6 +30,16 @@ module.exports = (sequelize, DataTypes) => {
       onDelete: 'CASCADE',
       onUpdate: 'CASCADE'
     },
+    role_id: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'Roles',
+        key: 'id'
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE'
+    },
     hashed_token: {
       type: DataTypes.TEXT,
       allowNull: false,

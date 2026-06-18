@@ -50,6 +50,7 @@ class FCM_service {
             };
 
         } catch (error) {
+            throw error;
             console.error(error);
             return null;
         }
@@ -95,6 +96,7 @@ class FCM_service {
 
             console.error(error);
 
+            throw error;
             return null;
         }
     }

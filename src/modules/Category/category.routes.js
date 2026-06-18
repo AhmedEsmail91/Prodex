@@ -33,7 +33,7 @@ categoryRouter.get('/:id/subcategories',
 );
 
 categoryRouter.route('/subcategories/:id')
-    .put(
+    .patch(
         uploadFields([{ name: "image", maxCount: 1 }]),
         validation(category_val.update_category_schema_val),
         category_controller.update_category
@@ -48,7 +48,7 @@ categoryRouter.route('/:id')
         validation(category_val.param_id_schema_val), // Validate ID parameter
         category_controller.get_single_category // Controller to fetch a single user
     )
-    .put(    
+    .patch(    
         uploadFields([{ name: 'image', maxCount: 1 }]), // Handle image upload (if any)
         validation(category_val.update_category_schema_val), // Validate request body
         category_controller.update_category // Controller to update user details

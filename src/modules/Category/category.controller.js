@@ -41,7 +41,6 @@ const add_category_or_subcategory = catchError(async (req, res) => {
 });
 const get_all_categories = catchError(async (req, res) => {
   const { industry_id } = req.params;
-  console.log("Industry ID from params:", JSON.stringify(req.params));
   const dQuery = new dataQuery()
   dQuery.include=[
     {

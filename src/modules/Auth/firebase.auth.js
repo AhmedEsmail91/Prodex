@@ -172,24 +172,18 @@ const syncAuthUser = catchError(async (req, res, next) => {
     });
 
     if (picture && !profile.profile_pic_file_id) {
+        const fileName = `${crypto.randomUUID()}.jpg`;
         const response = await axios.get(picture, {
             responseType: "arraybuffer"
         });
-
-        const contentType = response.headers["content-type"] || "image/jpeg";
-        const fileExt = contentType.split("/").pop() || "jpg";
-        const fileName = `${crypto.randomUUID()}.${fileExt}`;
-
-        const key = await uploadToS3(
-            response.data,
-            "users/profile_pics",
-            fileExt
-        );
-
+        const key=`users/profile_pics/${fileName}`;
         const fileRecord = await Files.create({
             name: fileName,
             key,
-            type: contentType
+            url: picture,
+            size: response.data.length,
+            status: "uploaded",
+            mime_type: response.headers["content-type"]
         });
 
         await profile.update({
