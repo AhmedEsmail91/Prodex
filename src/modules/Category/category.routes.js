@@ -5,6 +5,7 @@ const validation = require("../../middlewares/validation");
 const category_controller = require('./category.controller');
 const category_val = require('./category.validation');
 const { uploadArrayOfFiles, uploadFields } = require("../../services/multer/Uploadfile(s).js");
+const productRouter = require("../Products/products.routes.js");
 
 const categoryRouter = express.Router({ mergeParams: true });
 
@@ -13,6 +14,7 @@ const categoryRouter = express.Router({ mergeParams: true });
  * Description: Create a new user or get all users
  * Methods: POST, GET
  */
+categoryRouter.use("/:category_id/products", productRouter); // Mount the productRouter for handling product-related routes under /:category_id/products
 categoryRouter.route('/')
     .post(
         validation(category_val.create_category_schema_val), // Validate request body
@@ -34,7 +36,6 @@ categoryRouter.get('/:id/subcategories',
 
 categoryRouter.route('/subcategories/:id')
     .patch(
-        uploadFields([{ name: "image", maxCount: 1 }]),
         validation(category_val.update_category_schema_val),
         category_controller.update_category
     );

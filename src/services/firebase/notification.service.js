@@ -3,58 +3,58 @@ const AppError = require("../../../utils/errors/AppError.js");
 
 class FCM_service {
 
-    async send_to_device({
-        token,
-        title,
-        body,
-        data = {},
-        image = null
-    }) {
+        async send_to_device({
+            token,
+            title,
+            body,
+            data = {},
+            image = null
+        }) {
 
-        try {
+            try {
 
-            const message = {
-                token,
+                const message = {
+                    token,
 
-                notification: {
-                    title,
-                    body,
-                    ...(image && {
-                        image
-                    })
-                },
+                    notification: {
+                        title,
+                        body,
+                        ...(image && {
+                            image
+                        })
+                    },
 
-                data: Object.keys(data).reduce((acc, key) => {
-                    acc[key] = String(data[key]);
-                    return acc;
-                }, {}),
+                    data: Object.keys(data).reduce((acc, key) => {
+                        acc[key] = String(data[key]);
+                        return acc;
+                    }, {}),
 
-                android: {
-                    priority: "high"
-                },
+                    android: {
+                        priority: "high"
+                    },
 
-                apns: {
-                    payload: {
-                        aps: {
-                            sound: "default"
+                    apns: {
+                        payload: {
+                            aps: {
+                                sound: "default"
+                            }
                         }
                     }
-                }
-            };
+                };
 
-            const response = await admin.messaging().send(message);
+                const response = await admin.messaging().send(message);
 
-            return {
-                success: true,
-                response
-            };
+                return {
+                    success: true,
+                    response
+                };
 
-        } catch (error) {
-            throw error;
-            console.error(error);
-            return null;
+            } catch (error) {
+                throw error;
+                console.error(error);
+                return null;
+            }
         }
-    }
     
     async send_multicast({
         tokens = [],

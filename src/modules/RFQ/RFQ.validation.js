@@ -17,12 +17,13 @@ const updateUserSchemaVal = Joi.object({
     password: Joi.string().pattern(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/),
 }).min(1); // At least one field is required for update
 
-const param_id_schema_val = Joi.object({
-    id: Joi.string().required(),
+const provided_product_id = Joi.object({
+    product_id: Joi.string().required(),
 });
+
 
 module.exports = {
     createUserSchemaVal,
     updateUserSchemaVal,
-    param_id_schema_val,
+    provided_product_id,
 };

@@ -5,7 +5,7 @@ const validation = require("../../middlewares/validation");
 const product_controller = require('./products.controller');
 const product_val = require('./products.validation');
 const { Auth } = require("../../middlewares/auth.js");
-
+const rqfRoutes = require("../RFQ/RFQ.routes.js");
 const productRouter = express.Router({ mergeParams: true });
 
 /**
@@ -14,6 +14,7 @@ const productRouter = express.Router({ mergeParams: true });
  * Methods: POST, GET
  */
 productRouter.use(Auth.Authenticate); // Apply authentication middleware to all routes in this router
+productRouter.use(validation(product_val.provided_product_id), rqfRoutes); // Apply validation middleware to all routes in this router
 productRouter.route('/')
     .post(
         //authMiddleware.Authenticate, // Authenticate the user

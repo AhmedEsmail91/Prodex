@@ -9,13 +9,17 @@ const {
   Permission,
   Files,
   Tender,
+  Factory,
+  User,
+  UserFCMTokens,
+  Company,
   Category,
   TenderAttachments,
   TenderOffers
 } = require("../../../database/models/index.js")
+const{Op}=require("sequelize");
+const FCMService=require("../../services/firebase/notification.service.js");
 const AppError = require("../../../utils/errors/AppError.js");
-
-
 // Tender ProtoType:
 // [
 //   "title",
@@ -45,6 +49,13 @@ const create_tender = catchError(async (req, res, next) => {
     status,
     attachments_ids
   } = req.body;
+  const files= await Files.findAll({
+    where: {
+      id: attachments_ids}
+  });
+  if (files.length !== attachments_ids.length) {
+    return next(new AppError(req.t("FILE.NOT_FOUND"), 404));
+  }
   const {sub, company_id} = req.auth;
   // handling files (attachments) if they exist in the request
   
@@ -87,11 +98,44 @@ const create_tender = catchError(async (req, res, next) => {
       })), { transaction: t_creation }
     );
     
+    
+    const title_en= process.env.TITLE_EN_NEW_TENDER || "New Tender in Your Industry";
+    const body_en= process.env.BODY_EN_NEW_TENDER || "A new tender has been created in your industry. Check it out now!";
+    const title_ar= process.env.TITLE_AR_NEW_TENDER || "مناقصة جديدة في صناعتك";
+    const body_ar= process.env.BODY_AR_NEW_TENDER || "تم إنشاء مناقصة جديدة في صناعتك. تحقق منها";
+    // notify the users who are in the same industry about the new tender.
+    const fcm_tokens=await User.findAll({
+      include:[
+        {
+          model:Factory,
+          as: 'factory',
+          where: { industry_id: existingCategory.industry_id },
+          required: true
+        },
+        {
+        model:UserFCMTokens,
+        as: 'fcm_tokens',
+        where: {
+          token: {
+            [Op.ne]: null
+          }
+        },
+        required: true,
+      }
+      ]
+    })
+    // tokens= fcm_tokens.reduce((acc, user) => {
+    //   const tokens = user.fcm_tokens.map(tokenObj => tokenObj.token);
+    //   acc.push(...tokens);
+    //   return acc;
+    // }, []);
     await t_creation.commit();
+
+    // console
     return res.status(201).json({
       success: true,
       message:req.t("http-messages:TENDER_CREATED"),
-      data: tender
+      data: tender,
     });
   } catch (err) {
     if (t_creation) await t_creation.rollback();
@@ -197,6 +241,15 @@ const update_tender = catchError(async (req, res, next) => {
     status,
     attachments_ids
   } = req.body;
+  if(attachments_ids !== undefined) {
+    const files= await Files.findAll({
+      where: {
+        id: attachments_ids}
+    });
+    if (files.length !== attachments_ids.length) {
+      return next(new AppError(req.t("FILE.NOT_FOUND"), 404));
+    }
+  }
   if(category_id){
     const existingCategory= await Category.findOne({ where: { id: category_id } });
     if (!existingCategory) {

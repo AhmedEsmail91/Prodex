@@ -29,10 +29,14 @@ const update_product_schema_val = Joi.object({
 
 const param_id_schema_val = Joi.object({
     id: Joi.string().uuid().required(),
+    category_id: Joi.string().uuid().optional(),
 });
-
+const provided_product_id=Joi.object({
+    product_id:Joi.string().uuid().required()
+});
 module.exports = {
     create_product_schema_val,
     update_product_schema_val,
     param_id_schema_val,
+    provided_product_id
 };

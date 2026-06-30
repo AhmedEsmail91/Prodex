@@ -33,7 +33,8 @@ const update_tender_offer_schema = Joi.object({
 });
 
 const param_id_schema_val = Joi.object({
-    id: Joi.string().uuid().required(),
+    tender_id: Joi.string().uuid().required(),
+    offer_id: Joi.string().uuid().required(),
     forced:Joi.boolean().optional()
 });
 const action_schema_val = Joi.object({

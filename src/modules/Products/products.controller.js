@@ -50,6 +50,13 @@ const add_product = catchError(async (req, res, next) => {
     lead_time_in_days,
     images_ids
   } = req.body;
+  const files= await Files.findAll({
+    where: {
+      id: images_ids}
+  });
+  if (files.length !== images_ids.length) {
+    return next(new AppError(req.t("FILE.NOT_FOUND"), 404));
+  }
   const {sub, factory_id} = req.auth;
 
   const t=await Product.sequelize.transaction();
@@ -68,6 +75,16 @@ const add_product = catchError(async (req, res, next) => {
     }, {
       transaction: t
     });
+    const images=await Files.findAll({
+      where: {
+        id: images_ids
+      },
+      transaction: t
+    });
+    if (images.length !== images_ids.length) {
+      await t.rollback();
+      return next(new AppError(req.t("FILE.NOT_FOUND"), 404));
+    }
     await product.setImages(images_ids, {
       transaction: t
     });
@@ -82,8 +99,10 @@ const add_product = catchError(async (req, res, next) => {
 });
 const get_products = catchError(async (req, res, next) => {
   const dQuery = new dataQuery();
-  const { factory_id } = req.params;
+  const { category_id } = req.params;
+  const { factory_id } = req.query;
   factory_id && (dQuery.where = { factory_id });
+  category_id && (dQuery.where = { ...dQuery.where, category_id });
   dQuery.include = [
     {
       model: Category,
@@ -110,6 +129,7 @@ const get_products = catchError(async (req, res, next) => {
   }
   res.status(200).json({ message: req.t("http-messages:PRODUCT_FETCHED"), data: products });
 })
+
 const get_product_by_id = catchError(async (req, res, next) => {
   const product = await Product.findByPk(req.params.id, {
     include: [

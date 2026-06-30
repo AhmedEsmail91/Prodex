@@ -35,11 +35,11 @@ const create_tender_offer = catchError(async (req, res, next) => {
     payment_terms,
     validity_in_days,
     message,
-    tender_id,
     notes
   } = req.body;
+  // the routes will be like /tenders/:tender_id/offers via tender.routes.js we will merge the params from the parent route to this route
+  const {tender_id}= req.params;
   const {sub, factory_id} = req.auth;
-  // handling files (attachments) if they exist in the request
   
   // Validate tender existence
   const existingTender = await Tender.findByPk(tender_id);
@@ -120,12 +120,12 @@ const get_tender_offers = catchError(async (req, res, next) => {
   });
 });
 const update_tender_offer = catchError(async (req, res, next) => {
-  const { tender_offer_id } = req.params;
+  const { offer_id } = req.params;
   const {factory_id}=req.auth;
   let existing_tender_offer = await TenderOffers.findOne({
     where: {
       factory_id,
-      id: tender_offer_id
+      id: offer_id
     }
   });
   if (!existing_tender_offer) {
@@ -145,7 +145,7 @@ const update_tender_offer = catchError(async (req, res, next) => {
   existing_tender_offer.payment_terms= payment_terms || existing_tender_offer.payment_terms;
   existing_tender_offer.validity_in_days= validity_in_days || existing_tender_offer.validity_in_days;
   existing_tender_offer.message= message || existing_tender_offer.message;
-  existing_tender_offer.noted= notes || existing_tender_offer.noted;
+  existing_tender_offer.notes= notes || existing_tender_offer.notes;
   
   await existing_tender_offer.save();
     return res.status(200).json({
@@ -154,8 +154,8 @@ const update_tender_offer = catchError(async (req, res, next) => {
   });
 });
 const delete_tender_offer = catchError(async (req, res, next) => {
-  const { id } = req.params;
-  const existing_tender_offer = await TenderOffers.findByPk(id);
+  const { offer_id } = req.params;
+  const existing_tender_offer = await TenderOffers.findByPk(offer_id);
   if (!existing_tender_offer) {
     return next(new AppError(req.t("TENDER_OFFER.NOT_FOUND"), 404));
   }
@@ -165,9 +165,9 @@ const delete_tender_offer = catchError(async (req, res, next) => {
   });
 });
 const tender_offer_action=catchError(async (req, res, next) => {
-  const {tender_offer_id}=req.params;
+  const {offer_id}=req.params;
   const {status}=req.body; // status can be 'accepted' or 'rejected'
-  const tender_offer = await TenderOffers.findByPk(tender_offer_id);
+  const tender_offer = await TenderOffers.findByPk(offer_id);
   if (!tender_offer) {
     return next(new AppError(req.t("TENDER_OFFER.NOT_FOUND"), 404));
   }

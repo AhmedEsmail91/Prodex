@@ -13,6 +13,7 @@ const create_category_schema_val = Joi.object({
 
 const update_category_schema_val = Joi.object({
     id: Joi.string().uuid().required(),
+    industry_id: Joi.string().uuid(),
     name_en: Joi.string().min(2).max(50),
     name_ar: Joi.string().min(2).max(50),
 
@@ -36,6 +37,7 @@ const update_category_schema_val = Joi.object({
 
 const param_id_schema_val = Joi.object({
     id: Joi.string().uuid().required(),
+    industry_id: Joi.string().uuid(),
 });
 
 const delete_category_schema_val = Joi.object({

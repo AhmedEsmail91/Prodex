@@ -37,7 +37,7 @@ const crypto = require("crypto");
 const syncAuthUser = catchError(async (req, res, next) => {
     const firebaseToken = req.headers.authorization?.split("Bearer ")[1];
 
-    const { phone, country } = req.body;
+    const { phone, country, industry_id } = req.body;
     const role = req.query.role;
     const mode = req.query.mode || role || "company";
 
@@ -103,7 +103,7 @@ const syncAuthUser = catchError(async (req, res, next) => {
             where: { user_id: user.id },
             defaults: {
                 user_id: user.id,
-                industry_id: null,
+                industry_id,
                 company_size: null,
                 contact_email: user.email,
                 contact_phone: user.phone
@@ -116,8 +116,8 @@ const syncAuthUser = catchError(async (req, res, next) => {
             where: { user_id: user.id },
             defaults: {
                 user_id: user.id,
-                industry_id: null,
-                factory_size: null,
+                industry_id,
+                // factory_size: null,
                 status: "suspended",
                 contact_email: user.email,
                 contact_phone: user.phone

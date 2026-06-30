@@ -4,154 +4,161 @@ const {
 const ApiFeatures = require("../../../utils/QueryBuilders/Sequelize_API_Fetchers.js")
 const dataQuery = require("../../../utils/QueryBuilders/dataQuery.js")
 const {
-  User: userModel,
   AccessToken,
-  Role,
-  Permission
+  Products,
+  QuoteRequest: RFQ
 } = require("../../../database/models/index.js")
+// RFQ Prototype
+// title,
+// product_id,
+// company_id,
+// factory_id,
+// category_id,
+// quotation_deadline,
+// expected_delivery_date,
+// quantity,
+// specifications,
+// budget,
+// status,
+// archived,
+// status
 const AppError = require("../../../utils/errors/AppError.js");
-
-
-// Add User
-const addUser = catchError(async (req, res, next) => {
+// only the companies that can handle this creation
+const create_request = catchError(async (req, res, next) => {
   const {
-    username,
-    email,
-    password,
-    role_id
+    title,
+    quotation_deadline,
+    expected_delivery_date,
+    quantity,
+    specifications,
+    budget
   } = req.body;
-  // checks if the role exists and if the user exists
-  const existingUser = await userModel.findOne({
-    where: {
-      email
-    }
-  });
-  if (existingUser) {
-    return next(new AppError("User already exists", 400));
-  }
-  const existingRole = await Role.findByPk(role_id);
-  if (!existingRole) {
-    return next(new AppError("Role not found", 404));
-  }
-  const user = await userModel.create({
-    username,
-    email,
-    password,
-    role_id
-  });
-
-  res.status(201).json({
-    message: "success",
-    user: {
-      name: user.username,
-      email: user.email
-    },
-  });
-});
-
-// Get All Users with filters (paginated, sortable, etc.)
-const getAllUsers = catchError(async (req, res, next) => {
-  const dQuery=new dataQuery();
-  dQuery.include=[
-    {
-      model: Role,
-      attributes: ['name_en','name_ar'],
-      as: 'role',
-      include:[
-        {
-          model: Permission,
-          attributes: ['name','guard_name'],
-          as: 'permissions',
-          through: { attributes: [] }
-        }
-      ]
-    }
-  ]
-  const features = new ApiFeatures(userModel, req.query,dQuery)
-    .search()
-    .sort()
-    .fields()
-    .pagination();
-
   const {
-    data,
-    meta
-  } = await features.execute();
-
-  if (data.length < 1) {
-    return next(new AppError("No users found", 404));
-  }
-
-  res.status(200).json({
-    message: "success",
-    data,
-    meta
-  });
-});
-
-// Get Single User
-const getSingleUser = catchError(async (req, res) => {
-  const User = await userModel.findByPk(req.params.id);
-  if (!User) {
-    return next(new AppError("User not found", 404));
-  }
-  res.status(200).json({
-    message: "success",
-    User
-  });
-});
-
-// Update User
-const updateUser = catchError(async (req, res, next) => {
-  if (req.file) {
-    req.body.image = req.file.filename;
-  }
-
-  const [updatedCount, [updatedUser]] = await userModel.update(req.body, {
+    product_id
+  } = req.params;
+  const {
+    company_id
+  } = req.auth;
+  const product = await Products.findOne({
     where: {
-      id: req.params.id
-    },
-    returning: true,
-  });
-
-  if (updatedCount === 0) {
-    return next(new AppError("User not found", 404));
-  }
-
-  res.status(200).json({
-    message: "success",
-    User: updatedUser
-  });
-});
-
-// Delete User
-const deleteUser = catchError(async (req, res, next) => {
-  const deletedUser = await userModel.destroy({
-    where: {
-      id: req.params.id
+      id: product_id
     }
   });
-  const tokens = await AccessToken.findOne({
+  if (!product) return next(new AppError(req.t("PRODUCT.NOT_FOUND"), 404));
+  const creation_data = {
+    title,
+    product_id,
+    company_id,
+    category_id: product.category_id,
+    factory_id: product.factory_id,
+    quotation_deadline,
+    expected_delivery_date,
+    quantity,
+    specifications,
+    budget
+  };
+  const rfq = await RFQ.create(creation_data);
+  res.status(201).json({
+    status: "success",
+    data: rfq
+  });
+});
+// access by the factory
+const get_product_rfqs = catchError(async (req, res, next) => {
+  const {
+    factory_id
+  } = req.auth;
+  const {
+    product_id
+  } = req.params;
+  const dQuery = new dataQuery();
+  dQuery.where = {
+    factory_id,
+    product_id
+  }
+  const rfqs_features = new ApiFeatures(RFQ, req.query, dQuery)
+    .search(['title', 'specifications'])
+    .pagination();
+  const results = await rfqs_features.execute();
+  if (results.meta.totalResults === 0) return next(new AppError(req.t("RFQ.NOT_FOUND"), 404));
+  res.status(200).json({
+    message: req.t("http-messages:RFQ_FETCHED"),
+    data: results
+  });
+});
+
+const get_rfq = catchError(async (req, res, next) => {
+  const {
+    rfq_id
+  } = req.params;
+  const rfq = await RFQ.findOne({
     where: {
-      user_id: req.params.id
+      id: rfq_id
     }
   });
-  if (tokens) {
-    await tokens.destroy();
-  }
-  if (!deletedUser) {
-    return next(new AppError("User not found", 404));
-  }
+  if (!rfq) return next(new AppError(req.t("RFQ.NOT_FOUND"), 404));
   res.status(200).json({
-    message: "success",
-    User: deletedUser
+    message: req.t("http-messages:RFQ_FETCHED"),
+    rfq
+  })
+});
+const update_request = catchError(async (req, res, next) => {
+  const {
+    rfq_id
+  } = req.params;
+  const {
+    title,
+    specifications,
+    quantity,
+    budget,
+    quotation_deadline,
+    expected_delivery_date,
+    category_id
+  } = req.body;
+  const rfq = await RFQ.findOne({ where: { id: rfq_id } });
+  if (!rfq) return next(new AppError(req.t("RFQ.NOT_FOUND"), 404));
+
+  // Start with existing values, then overwrite only provided fields
+  const updated_data = {
+    title: rfq.title,
+    specifications: rfq.specifications,
+    quantity: rfq.quantity,
+    budget: rfq.budget,
+    quotation_deadline: rfq.quotation_deadline,
+    expected_delivery_date: rfq.expected_delivery_date,
+    category_id: rfq.category_id
+  };
+
+  if (title !== undefined) updated_data.title = title;
+  if (specifications !== undefined) updated_data.specifications = specifications;
+  if (quantity !== undefined) updated_data.quantity = quantity;
+  if (budget !== undefined) updated_data.budget = budget;
+  if (quotation_deadline !== undefined) updated_data.quotation_deadline = quotation_deadline;
+  if (expected_delivery_date !== undefined) updated_data.expected_delivery_date = expected_delivery_date;
+  if (category_id !== undefined) updated_data.category_id = category_id;
+
+  await rfq.update(updated_data);
+
+  res.status(200).json({
+    message: req.t("http-messages:RFQ_UPDATED"),
+    data: rfq
+  });
+});
+const delete_request = catchError(async (req, res, next) => {
+  const {rfq_id}=req.params;
+  const rfq=await RFQ.findOne({where:{id:rfq_id}});
+  if(!rfq) return next(new AppError(req.t("RFQ.NOT_FOUND"),404));
+  await rfq.destroy();
+  res.status(200).json({
+    message:req.t("http-messages:RFQ_DELETED"),
+    data:null
   });
 });
 
 module.exports = {
-  addUser,
-  getAllUsers,
-  getSingleUser,
-  updateUser,
-  deleteUser,
+  create_request,
+  get_product_rfqs,
+  get_rfq,
+  update_request,
+  delete_request
 };

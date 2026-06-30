@@ -38,7 +38,16 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'industry_id',
         as: 'industry'
       });
-
+      this.hasMany(models.QuoteRequest, {
+        foreignKey: 'factory_id',
+        as: 'quote_requests',
+        constraints: false
+      });
+      this.hasMany(models.RequestResponse, {
+        foreignKey: 'factory_id',
+        as: 'request_responses',
+        constraints: false
+      });
     }
   }
   Factory.init({

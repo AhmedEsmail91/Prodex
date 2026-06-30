@@ -22,61 +22,6 @@ const AppError = require("../../../utils/errors/AppError.js");
 const { sendEmailWithInitialPassword } = require("../../services/emails/sender-config/sendEmail.js");
 
 
-// helper function to handle file uploads and create file records in DB for Factory.
-const handleFactoryFiles = async (files, t) => {
-  const galleryFiles = files?.gallery || [];
-  const logoFiles = files?.logo || [];
-  const bannerFiles = files?.banner || [];
-  let gallery_file_ids = [];
-  let logo_file_record = null;
-  let banner_file_record = null;
-  // Upload Gallery Files
-  if (galleryFiles.length) {
-    for (const file of galleryFiles) {
-      const file_key = await uploadToS3(file, "/factories/s/gallery");
-
-      const fileRecord = await Files.create(
-        {
-          name: file.originalname,
-          key: file_key,
-          type: file.mimetype,
-        },
-        { transaction: t }
-      );
-      gallery_file_ids.push(fileRecord.id);
-    }
-  }
-
-  // Upload Logo File
-  if (logoFiles.length) {
-    const logoFile = logoFiles[0];
-    const logo_file_key = await uploadToS3(logoFile, "/factories/s/logo");
-    logo_file_record = await Files.create(
-      {
-        name: logoFile.originalname,
-        key: logo_file_key,
-        type: logoFile.mimetype,
-      },
-      { transaction: t }
-    );
-  }
-
-  // Upload Banner File
-  if (bannerFiles.length) {
-    const bannerFile = bannerFiles[0];
-    const banner_file_key = await uploadToS3(bannerFile, "/factories/s/banner");
-    banner_file_record = await Files.create(
-      {
-        name: bannerFile.originalname,
-        key: banner_file_key,
-        type: bannerFile.mimetype,
-      },
-      { transaction: t }
-    );
-  }
-
-  return { gallery_file_ids, logo_file_record, banner_file_record };
-};
 //TODO: create user, user auth provider, user profile, factory, factory legal papers, factory certificates.
 
 //? Factory Fields Prototype:
@@ -127,7 +72,19 @@ const add_factory = catchError(async (req, res, next) => {
     logo_file_id,
     banner_file_id
   } = req.body;
-  
+  const file_ids = [
+    ...(gallery_file_ids || []),
+    logo_file_id,
+    banner_file_id,
+  ].filter(Boolean);
+
+  const files = await Files.findAll({
+    where: { id: file_ids },
+  });
+
+  if (files.length !== new Set(file_ids).size) {
+    return next(new AppError(req.t("FILE.NOT_FOUND"), 404));
+  }
   // ===========================
   // 1) Validation using Joi
   // ===========================
@@ -386,6 +343,18 @@ const update_factory=catchError(async (req,res,next)=>{
   ];
   
   const { gallery_file_ids, logo_file_id, banner_file_id } = req.body;
+  // check if the provided file IDs exist in the Files table
+  const file_ids = [
+    ...(gallery_file_ids || []),
+    logo_file_id,
+    banner_file_id,
+  ].filter(Boolean);
+  const files = await Files.findAll({
+    where: { id: file_ids },
+  });
+  if (files.length !== new Set(file_ids).size) {
+    return next(new AppError(req.t("FILE.NOT_FOUND"), 404));
+  }
   if(logo_file_id){
     factory.logo_file_id = logo_file_id;
   }
@@ -395,7 +364,7 @@ const update_factory=catchError(async (req,res,next)=>{
   if(gallery_file_ids && gallery_file_ids.length){
     await factory.addGallery_images(gallery_file_ids);
   }
-
+  
   updatableFields.forEach(field => {
     if (req.body[field] !== undefined) {
       factory[field] = req.body[field];

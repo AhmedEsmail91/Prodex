@@ -10,13 +10,13 @@ module.exports = {
         primaryKey: true,
         defaultValue: Sequelize.UUIDV4
       },
-      title:{
+      title: {
         type: Sequelize.STRING,
         allowNull: false
       },
       company_id: {
         type: Sequelize.UUID,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'Companies',
           key: 'id'
@@ -26,7 +26,7 @@ module.exports = {
       },
       factory_id: {
         type: Sequelize.UUID,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'Factories',
           key: 'id'
@@ -36,7 +36,7 @@ module.exports = {
       },
       product_id: {
         type: Sequelize.UUID,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'Products',
           key: 'id'
@@ -46,7 +46,7 @@ module.exports = {
       },
       category_id: {
         type: Sequelize.UUID,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'Categories',
           key: 'id'
@@ -54,15 +54,33 @@ module.exports = {
         onUpdate: 'CASCADE',
         onDelete: 'SET NULL'
       },
+      quotation_deadline: {
+        type: Sequelize.DATE,
+        allowNull: true
+      },
+      expected_delivery_date: {
+        type: Sequelize.DATE,
+        allowNull: true
+      },
       quantity: {
         type: Sequelize.INTEGER,
+        allowNull: true
       },
       specifications: {
         type: Sequelize.TEXT,
         allowNull: true
       },
+      budget: {
+        type: Sequelize.FLOAT,
+        allowNull: true
+      },
+      archived: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+        defaultValue: false
+      },
       status: {
-        type: Sequelize.ENUM('pending', 'viewed', 'quoted', 'rejected','closed'),
+        type: Sequelize.ENUM('pending', 'viewed', 'in-review', 'approved', 'rejected', 'closed'),
         allowNull: false,
         defaultValue: 'pending'
       },

@@ -1,6 +1,9 @@
-const catchError = require('../../utils/catchError');
-const { Notification } = require('./../../../database/models');
+const {
+  catchError
+} = require("../../../utils/errors/catchError.js")
+const { Notification,User,AccessTokens,UserFCMTokens,Company,Factory     } = require('./../../../database/models');
 const FCM_service = require('../../services/firebase/notification.service');
+const { Op } = require("sequelize");
 // Notification Prototype:
 // user_id: DataTypes.UUID,
 // type_id: DataTypes.UUID,
@@ -22,35 +25,91 @@ const FCM_service = require('../../services/firebase/notification.service');
 
 const register_device_token = catchError(async (req, res) => {
     const { fcm_token } = req.body;
-    const user_id = req.user.id;
-
+    const {user_id} = req.auth;
+    
     const userData = await User.findByPk(user_id, {
         include: [{
             model: AccessTokens,
-            as: 'access_tokens',
+            as: 'sessions',
             where: { device_id: req.device.device_id, platform: req.device.platform },
         }]
     });
-
-    const existingToken = await UserFCMTokens.findOne({ where: { token: fcm_token, user_id, access_token_id: userData.access_tokens[0].id } });
-
-    if (existingToken) {
-        if (existingToken.user_id !== user_id) {
-            existingToken.user_id = user_id;
-            await existingToken.save();
-        }
-    } else {
-        await UserFCMTokens.create({ user_id, token: fcm_token, access_token_id: userData.access_tokens[0].id });
+    const {sid}=req.auth
+    const current_access_token = await AccessTokens.findOne({ where: { sid, user_id } });
+    const [existingToken, created] = await UserFCMTokens.findOrCreate({
+        where: { token: fcm_token, access_token_id: current_access_token.id },
+        defaults: { user_id, token: fcm_token, access_token_id: current_access_token.id }
+    });
+    console.log("Existing token:", existingToken);
+    if (!created && existingToken.user_id !== user_id) {
+        existingToken.user_id = user_id;
+        await existingToken.save();
     }
 
     res.json({ message: 'Device token registered successfully' });
+});
+// get users in specific industry and send notification to them
+
+const get_fcm_tokens_by_industry = catchError(async (req, res, next) => {
+    const { industry_id, company, factory } = req.params;
+
+    const userIncludes = [];
+
+    if (company) {
+        userIncludes.push({
+            model: Company,
+            as: 'company',
+            where: { industry_id },
+            required: true
+        });
+    }
+
+    if (factory) {
+        userIncludes.push({
+            model: Factory,
+            as: 'factory',
+            where: { industry_id },
+            required: true
+        });
+    }
+
+    const tokens = await UserFCMTokens.findAll({
+        attributes: ['token'],
+        where: {
+            token: {
+                [Op.ne]: null
+            }
+        },
+        include: [{
+            model: User,
+            as: 'user',
+            required: true,
+            include: userIncludes
+        }]
+    });
+
+    res.json({ tokens: tokens.map(token => token.token) });
+});
+const broadcast_notification = catchError(async (req,res,next) => {
+    // preferred_language
+    const {title_en, title_ar, body_en, body_ar} = req.body;
+    const tokens=await UserFCMTokens.findAll({where:{token:{[Op.ne]:null}}});
+    const results=await FCM_service.send_multicast({
+        tokens:tokens.map(token=>token.token),
+        title:req.body.title,
+        body:req.body.body,
+        data:{
+            url: 'http://localhost:3000/api/tender'
+        }
+    });
+    res.json({ message: 'Broadcast notification sent successfully', results });
 });
 const send_notifications=catchError(async (req, res) => {
     // user_id is an array of user ids to send the notification to
     const { user_id, type_id, title_en, title_ar, body_en, body_ar, data } = req.body;
     const fcmService = new FCM_service();
     const tokens = await User.findAll({
-        where: { id: { [Op.in]: user_id } },
+        where: { id: user_id  },
         attributes: ['token'],
         include: [
             {
@@ -70,6 +129,7 @@ const send_notifications=catchError(async (req, res) => {
         body_ar,
         data
     });
+    
     res.json({ message: 'Notifications sent successfully', notification });
 });
 const get_notifications = catchError(async (req, res) => {
@@ -94,6 +154,9 @@ const mark_as_read = catchError(async (req, res) => {
 
 module.exports = {
     register_device_token,
+    send_notifications,
     get_notifications,
-    mark_as_read
+    mark_as_read,
+    get_fcm_tokens_by_industry,
+    broadcast_notification
 };

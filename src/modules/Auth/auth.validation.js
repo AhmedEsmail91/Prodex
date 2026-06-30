@@ -41,6 +41,7 @@ const syncAuthUserVal=Joi.object({
     phone: Joi.string().pattern(/^01[0125][0-9]{8}$/).required(), // Egyptian mobile number pattern ex: 01012345678
     country: Joi.string().required(),
     role: Joi.string().required().valid('company', 'factory'),
+    industry_id: Joi.string().uuid().required(),
 })
 
 

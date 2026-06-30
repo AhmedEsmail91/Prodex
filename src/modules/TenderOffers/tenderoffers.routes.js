@@ -27,11 +27,11 @@ tenderRouter.route('/')
     );
 
 /**
- * Route: /:id
+ * Route: /:offer_id
  * Description: Get, update, or delete a tender offer by ID
  * Methods: GET, PUT, DELETE
  */
-tenderRouter.route('/:id')
+tenderRouter.route('/:offer_id')
     .get(
         validation(tender_offers_val.param_id_schema_val),
         get_tender_offers_by_offer_id

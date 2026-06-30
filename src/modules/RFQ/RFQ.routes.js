@@ -1,48 +1,43 @@
 const express = require("express");
 const validation = require("../../middlewares/validation");
-// const authMiddleware = require("../../middlewares/auth");
+const {Auth} = require("../../middlewares/auth");
 
-const userController = require('./user.controller');
-const userVal = require('./user.validation');
-
-const userRouter = express.Router();
-
+const rqfRoutes = express.Router({ mergeParams: true });
+const RFQ_controller = require('./RFQ.controller');
+const { provided_product_id } = require("./RFQ.validation.js");
 /**
  * Route: /
  * Description: Create a new user or get all users
  * Methods: POST, GET
  */
-userRouter.route('/')
+rqfRoutes.route('/')
     .post(
-        //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.createUserSchemaVal), // Validate request body
-        userController.addUser // Controller to handle user creation
+        Auth.Authenticate,
+        RFQ_controller.create_request
     )
     .get(
-        //authMiddleware.Authenticate, // Authenticate the user
-        userController.getAllUsers // Controller to fetch all users
+        Auth.Authenticate, 
+        RFQ_controller.get_product_rfqs
     );
 
 /**
- * Route: /:id
+ * Route: /:rfq_id
  * Description: Get, update, or delete a user by ID
  * Methods: GET, PUT, DELETE
  */
-userRouter.route('/:id')
+rqfRoutes.route('/:rfq_id')
     .get(
-        //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.param_id_schema_val), // Validate ID parameter
-        userController.getSingleUser // Controller to fetch a single user
+        Auth.Authenticate, 
+        RFQ_controller.get_rfq
     )
     .patch(
-        //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.updateUserSchemaVal), // Validate request body
-        userController.updateUser // Controller to update user details
+        Auth.Authenticate, 
+        
     )
     .delete(
-        //authMiddleware.Authenticate, // Authenticate the user
-        validation(userVal.param_id_schema_val), // Validate ID parameter
-        userController.deleteUser // Controller to delete a user
+        Auth.Authenticate, 
+        
+        
     );
 
-module.exports = userRouter;
+module.exports = rqfRoutes;

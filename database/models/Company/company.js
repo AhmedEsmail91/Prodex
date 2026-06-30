@@ -22,6 +22,15 @@ module.exports = (sequelize, DataTypes) => {
         as: 'logo',
         constraints: false
       });
+      this.hasMany(models.QuoteRequest, {
+        foreignKey: 'company_id',
+        as: 'quote_requests',
+        constraints: false
+      });
+      // this.belongsTo(models.User, {
+      //   foreignKey: 'user_id',
+      //   as: 'user'
+      // })
     }
   }
   Company.init({

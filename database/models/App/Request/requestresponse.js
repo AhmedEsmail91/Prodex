@@ -10,13 +10,32 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      this.hasMany(models.RequestAttachments, {
+        foreignKey: 'request_id',
+        as: 'attachments'
+      });
+      this.belongsTo(models.QuoteRequest, {
+        foreignKey: 'request_id',
+        as: 'request'
+      });
+      this.belongsTo(models.Factory, {
+        foreignKey: 'factory_id',
+        as: 'factory'
+      });
     }
   }
   RequestResponse.init({
-    tender_id: DataTypes.UUID,
-    file_id: DataTypes.UUID,
-    note: DataTypes.STRING
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true
+    },
+    request_id: DataTypes.UUID,
+    factory_id: DataTypes.UUID,
+    proposed_price: DataTypes.DECIMAL(10, 2),
+    proposed_delivery_time: DataTypes.STRING,
+    message: DataTypes.STRING,
+    deletedAt: DataTypes.DATE
   }, {
     sequelize,
     timestamps: true,
