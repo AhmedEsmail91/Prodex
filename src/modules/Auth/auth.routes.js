@@ -8,7 +8,7 @@ const {Auth} = require("../../middlewares/auth");
 const { get_device_info } = require("../../../utils/commons.js");
 
 const authRouter = express.Router();
-authRouter.use(get_device_info); // Middleware to extract device information from the request
+
 
 authRouter.post('/sign-up',
   validation(authVal.signupSchemaVal),
