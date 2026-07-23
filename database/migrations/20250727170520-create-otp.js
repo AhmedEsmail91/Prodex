@@ -24,6 +24,11 @@ module.exports = {
       expiry: {
         type: Sequelize.DATE
       },
+      attempts: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        defaultValue: 0
+      },
       status: {
         type: Sequelize.ENUM('active', 'inactive')
       },

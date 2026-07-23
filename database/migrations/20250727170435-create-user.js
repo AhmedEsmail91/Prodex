@@ -48,6 +48,24 @@ module.exports = {
         defaultValue: 'active',
       },
 
+      // user-level verification: the single source of truth across providers
+      email_verified_at: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
+
+      phone_verified_at: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
+
+      // bumped to invalidate every outstanding token of the user
+      token_version: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
+      },
+
       preferred_language: {
         type: Sequelize.STRING,
         defaultValue: 'en',
@@ -73,6 +91,17 @@ module.exports = {
         allowNull: true,
       },
     });
+
+    // duplicate protection at the DB level; partial so soft-deleted rows
+    // don't block reuse, and Postgres allows multiple NULLs
+    await queryInterface.sequelize.query(`
+      CREATE UNIQUE INDEX "users_email_unique_active"
+      ON "Users" ("email") WHERE "deletedAt" IS NULL
+    `);
+    await queryInterface.sequelize.query(`
+      CREATE UNIQUE INDEX "users_phone_unique_active"
+      ON "Users" ("phone") WHERE "deletedAt" IS NULL
+    `);
   },
 
   async down(queryInterface) {
