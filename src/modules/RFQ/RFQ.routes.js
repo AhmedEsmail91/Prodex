@@ -8,7 +8,6 @@ const {
     provided_product_id,
     create_rfq_val,
     provided_rfq_id_and_product_id,
-    provided_product_id,
     update_rfq_val
 } = require("./RFQ.validation.js");
 /**
