@@ -1,10 +1,23 @@
 const express = require("express");
-// const authMiddleware = require("../../middlewares/auth");
+const { Auth } = require("../../middlewares/auth");
 const factory_controller = require("./factory.controller");
 const { uploadFields } = require("../../services/multer/Uploadfile(s).js");
 const  validation  = require("../../middlewares/validation");
-const {create_factory_schema, update_factory_schema, id_params_schema} = require("./factory.validation");
+const {create_factory_schema, update_factory_schema, id_params_schema, submit_legal_papers_schema, review_factory_schema} = require("./factory.validation");
 const factory_router = express.Router();
+
+// approval workflow: owner submits documents, admin reviews
+factory_router.post('/:id/legal-papers',
+    Auth.Authenticate,
+    validation(submit_legal_papers_schema),
+    factory_controller.submit_legal_papers
+);
+factory_router.patch('/:id/review',
+    Auth.Authenticate,
+    Auth.requireActiveRole('admin'),
+    validation(review_factory_schema),
+    factory_controller.review_factory
+);
 
 /**
  * Route: /

@@ -13,6 +13,7 @@ const {
   Factory,
   Files,
   FactoryGallery,
+  FactoryLegalPapers,
   UserProfiles,
   Industry,
   Certificate,
@@ -136,13 +137,15 @@ const add_factory = catchError(async (req, res, next) => {
     // ---------------------------
     // Create Auth Provider
     // ---------------------------
+    // users must verify email/phone via OTP on first sign-in; pre-verified
+    // accounts from an unauthenticated endpoint were a security hole
     await UserAuthProvider.create(
       {
         user_id: user.id,
         provider: "local",
         provider_uid: user.id.toString(),
-        email_verified: true,
-        phone_verified: true,
+        email_verified: false,
+        phone_verified: false,
       },
       { transaction: t }
     );
@@ -388,10 +391,86 @@ const delete_factory=catchError(async (req,res,next)=>{
     data: factory
   });
 });
+/**
+ * Factory approval workflow — step 1: the owner submits legal documents.
+ * Records FactoryLegalPapers rows and stamps documents_submitted_at, which
+ * moves the factory into the pending-review state.
+ */
+const submit_legal_papers = catchError(async (req, res, next) => {
+  const { id } = req.params;
+  const { papers } = req.body;
+
+  const factory = await Factory.findByPk(id);
+  if (!factory) {
+    return next(new AppError(req.t('FACTORY.NOT_FOUND'), 404));
+  }
+  if (factory.user_id !== req.auth.user_id) {
+    return next(new AppError(req.t('AUTH.ACCESS_DENIED'), 403));
+  }
+
+  const file_ids = papers.map((p) => p.file_id);
+  const files = await Files.findAll({ where: { id: file_ids } });
+  if (files.length !== new Set(file_ids).size) {
+    return next(new AppError(req.t('FILE.NOT_FOUND'), 404));
+  }
+
+  await sequelize.transaction(async (t) => {
+    await FactoryLegalPapers.bulkCreate(
+      papers.map((p) => ({ factory_id: factory.id, file_id: p.file_id, title: p.title || null })),
+      { transaction: t }
+    );
+    await factory.update(
+      {
+        documents_submitted_at: factory.documents_submitted_at || new Date(),
+        // resubmission after rejection re-enters review
+        status: factory.status === 'rejected' ? 'pending' : factory.status,
+        rejection_reason: factory.status === 'rejected' ? null : factory.rejection_reason,
+      },
+      { transaction: t }
+    );
+  });
+
+  return res.status(200).json({
+    message: req.t('FACTORY.DOCUMENTS_SUBMITTED'),
+    data: { factory_id: factory.id, status: factory.status, documents_submitted_at: factory.documents_submitted_at },
+  });
+});
+
+/**
+ * Factory approval workflow — step 2: admin review.
+ * Approving sets status 'verified'; rejecting sets 'rejected' with a reason.
+ * Only verified factories can activate the factory role.
+ */
+const review_factory = catchError(async (req, res, next) => {
+  const { id } = req.params;
+  const { action, reason } = req.body;
+
+  const factory = await Factory.findByPk(id);
+  if (!factory) {
+    return next(new AppError(req.t('FACTORY.NOT_FOUND'), 404));
+  }
+  if (!factory.documents_submitted_at) {
+    return next(new AppError(req.t('FACTORY.DOCUMENTS_REQUIRED'), 400));
+  }
+
+  await factory.update({
+    status: action === 'approve' ? 'verified' : 'rejected',
+    reviewed_at: new Date(),
+    rejection_reason: action === 'reject' ? reason : null,
+  });
+
+  return res.status(200).json({
+    message: req.t('FACTORY.REVIEWED'),
+    data: { factory_id: factory.id, status: factory.status, reviewed_at: factory.reviewed_at },
+  });
+});
+
 module.exports = {
   add_factory,
   get_factory_by_id,
   get_all_factories,
   update_factory,
-  delete_factory
+  delete_factory,
+  submit_legal_papers,
+  review_factory
 }

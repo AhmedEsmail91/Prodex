@@ -1,145 +1,147 @@
-const jwt = require("jsonwebtoken");
-const {
-  User,
-  Role,
-  Permission
-} = require("./../../database/models");
-const {catchError} = require("./../../utils/errors/catchError");
-const AppError = require("./../../utils/errors/AppError");
-const redisClient = require("../../config/redis.js");
+const { User } = require("./../../database/models");
+const { catchError } = require("./../../utils/errors/catchError");
+const tokenService = require("../modules/Auth/services/token.service.js");
+const rolesService = require("../modules/Auth/services/roles.service.js");
 
-const getFullUserData = async (user_id) => {
-  const user = await User.findByPk(user_id, {
-    include: [{
-      model: Role,
-      as: 'role',
-      attributes: ['id', 'name_en', 'name_ar'],
-      include: [{
-        model: Permission,
-        as: 'permissions',
-        attributes: ['name'],
-        through: {
-          attributes: []
-        } 
-      }]
-    }]
-  });
-  const permissions =user.role.permissions.map(p => p.name)
-  redisClient.setEx(`user:${user.id}:permissions`, process.env.REDIS_EXPIRE_AFTER_HR*3600 || 3600*72, JSON.stringify(permissions))
-  return user;
+/**
+ * Central authentication/authorization middleware.
+ *
+ * Authenticate performs FULL validation: JWT signature + issuer/audience,
+ * typ === 'access', session row alive (not revoked/expired, token hash
+ * matches — so logout and role switches invalidate old tokens immediately),
+ * user active, token version current. req.auth then carries the unified
+ * claims (user_id/sub, sid, active_role/mode, roles, provider,
+ * company_id/factory_id).
+ */
+
+const extractBearer = (req) => {
+    const authHeader = req.headers["authorization"];
+    if (!authHeader?.startsWith("Bearer ")) return null;
+    const token = authHeader.split(" ")[1];
+    if (!token || typeof token !== "string" || !token.trim() || token === "null" || token === "undefined") {
+        return null;
+    }
+    return token;
 };
 
-exports.Auth = class Auth {
-  // Only verify token and attach decoded data to req.auth
-  static Authenticate = catchError(async (req, res, next) => {
-    const authHeader = req.headers['authorization'];
-    let token = null;
+const unauthorized = (req, res, keyFallback = "AUTH.UNAUTHORIZED") =>
+    res.status(401).json({
+        status: "error",
+        message: req.t ? req.t(keyFallback) : "Unauthorized",
+    });
 
-    if (authHeader?.startsWith("Bearer ")) {
-      token = authHeader.split(" ")[1] || req.headers?.token;
-    }
+const authenticateWith = (types) =>
+    catchError(async (req, res, next) => {
+        const token = extractBearer(req);
+        if (!token) return unauthorized(req, res);
 
-    if (token && typeof token === "string" && token.trim() && token !== "null" && token !== "undefined") {
-      const env_secret = process.env.JWT_SECRET_KEY;
-      const secret = Buffer.from(env_secret, 'base64');
-      let decoded;
-      try {
-        decoded = jwt.verify(token, secret);
-      } catch (err) {
-        if (err && err.name === 'TokenExpiredError') {
-          return res.status(401).json({
-            message: req.t ? req.t("AUTH.TOKEN_EXPIRED") : 'Token expired'
-          });
+        let decoded;
+        let session = null;
+        try {
+            if (types.includes("access") && types.length === 1) {
+                ({ decoded, session } = await tokenService.validateAccessToken(token));
+            } else {
+                decoded = tokenService.verifyToken(token, { types });
+                if (decoded.typ === "access") {
+                    ({ session } = await tokenService.validateAccessToken(token));
+                }
+            }
+        } catch (err) {
+            if (err.name === "TokenExpiredError") {
+                return unauthorized(req, res, "AUTH.TOKEN_EXPIRED");
+            }
+            return unauthorized(req, res);
         }
-        return res.status(401).json({
-          message: req.t ? req.t("AUTH.UNAUTHORIZED") : 'Unauthorized'
+
+        const user = await User.findByPk(decoded.sub || decoded.user_id, {
+            attributes: ["id", "status", "token_version", "role_id"],
         });
-      }
-      req.auth = decoded; // attach decoded token data
-      return next();
-    }
+        if (!user) return unauthorized(req, res);
+        if (user.status !== "active") {
+            return res.status(403).json({
+                status: "error",
+                message: req.t("AUTH.ACCOUNT_SUSPENDED"),
+            });
+        }
+        if (decoded.typ === "access" && (decoded.ver || 0) !== (user.token_version || 0)) {
+            return unauthorized(req, res);
+        }
 
-    return res.status(401).json({
-      status: "error",
-      message: req.t("AUTH.UNAUTHORIZED")
+        req.auth = {
+            ...decoded,
+            user_id: decoded.sub || decoded.user_id,
+            sub: decoded.sub || decoded.user_id,
+        };
+        req.session = session || undefined;
+        return next();
     });
-  });
-  static allowedToAnd = (...permissions) => {
-    return catchError(async (req, res, next) => {
-      
-      const currentUserPermissions = await redisClient.get(`user:${req.auth.user_id}:permissions`) || 
-        await getFullUserData(req.auth.user_id)
-          .then(user => user.role.permissions.map(p => p.name)); // get the permissions from the user object from redis or DB
-      
-      if (!permissions.every(permission => currentUserPermissions?.includes(permission))) {
-        return res.status(403).json({
-          status: "error",
-          message: req.t("AUTH.ACCESS_DENIED")
+
+exports.Auth = class Auth {
+    /** Full validation for business routes: access tokens only. */
+    static Authenticate = authenticateWith(["access"]);
+
+    /**
+     * For verification endpoints (verify-otp, resend-otp): accepts the
+     * short-lived verification token or a normal access token.
+     * ('otp_verification' kept for tokens issued before this refactor.)
+     */
+    static AuthenticateVerification = authenticateWith(["verification", "access", "otp_verification"]);
+
+    /** Require the ACTIVE role in the token to be one of the given roles. */
+    static requireActiveRole = (...roles) =>
+        catchError(async (req, res, next) => {
+            const activeRole = req.auth?.active_role || req.auth?.mode;
+            if (!roles.includes(activeRole)) {
+                return res.status(403).json({
+                    status: "error",
+                    message: req.t("AUTH.ACCESS_DENIED"),
+                });
+            }
+            return next();
         });
-      }
 
-      return next();
-    });
-  };
-  // Restrict route access by roles
-  static allowedTo = (...permissions) => {
-    return catchError(async (req, res, next) => {
-      
-      const currentUserPermissions = await redisClient.get(`user:${req.auth.user_id}:permissions`) || 
-        await getFullUserData(req.auth.user_id)
-          .then(user => user.role.permissions.map(p => p.name)); // get the permissions from the user object from redis or DB
-      
-      if (!permissions.some(permission => currentUserPermissions?.includes(permission))) {
-        return res.status(403).json({
-          status: "error",
-          message: req.t("AUTH.ACCESS_DENIED")
+    /** Permission check (ANY of): permissions follow the active role. */
+    static allowedTo = (...permissions) =>
+        catchError(async (req, res, next) => {
+            const activeRole = req.auth?.active_role || req.auth?.mode;
+            const current = await rolesService.getPermissionsForRole(req.auth.user_id, activeRole);
+            if (!permissions.some((p) => current.includes(p))) {
+                return res.status(403).json({
+                    status: "error",
+                    message: req.t("AUTH.ACCESS_DENIED"),
+                });
+            }
+            return next();
         });
-      }
 
-      return next();
-    });
-  };
-  static allowedToRole = (...roles) => {
-    return catchError(async (req, res, next) => {
-      const user = await getFullUserData(req.auth.user_id);
-      if (!roles.includes(user.role.name_en)) {
-        return res.status(403).json({
-          status: "error",
-          message: req.t("AUTH.ACCESS_DENIED")
+    /** Permission check (ALL of). */
+    static allowedToAnd = (...permissions) =>
+        catchError(async (req, res, next) => {
+            const activeRole = req.auth?.active_role || req.auth?.mode;
+            const current = await rolesService.getPermissionsForRole(req.auth.user_id, activeRole);
+            if (!permissions.every((p) => current.includes(p))) {
+                return res.status(403).json({
+                    status: "error",
+                    message: req.t("AUTH.ACCESS_DENIED"),
+                });
+            }
+            return next();
         });
-      }
-      return next();
+
+    /** Legacy alias: role check against the active role from the token. */
+    static allowedToRole = (...roles) => Auth.requireActiveRole(...roles);
+
+    /** Load the full user row for handlers that need it. */
+    static authUser = catchError(async (req, res, next) => {
+        const user = await User.findByPk(req.auth?.user_id);
+        if (!user) return unauthorized(req, res);
+        if (user.status !== "active") {
+            return res.status(403).json({
+                status: "error",
+                message: req.t("AUTH.ACCOUNT_SUSPENDED"),
+            });
+        }
+        req.user = user;
+        return next();
     });
-  };
-  // Fetch user from DB based on req.auth.userId
-  static authUser = catchError(async (req, res, next) => {
-    const {
-      userId
-    } = req.auth || {};
-
-    if (!userId) {
-      return res.status(401).json({
-        status: "error",
-        message: req.t("AUTH.UNAUTHORIZED")
-      });
-    }
-
-    const user = await getFullUserData(userId);
-
-    if (!user) {
-      return res.status(401).json({
-        status: "error",
-        message: req.t("AUTH.UNAUTHORIZED")
-      });
-    }
-    if (user.status !== 'active') {
-      return res.status(403).json({
-        status: "error",
-        message: req.t("AUTH.ACCOUNT_SUSPENDED")
-      });
-    }
-
-    req.user = user;
-    return next();
-  });
 };
