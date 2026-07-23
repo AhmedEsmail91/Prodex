@@ -113,6 +113,10 @@ module.exports = {
         allowNull: true
       }
     });
+
+    // session lookups by sid happen on every authenticated request
+    await queryInterface.addIndex('AccessTokens', ['sid'], { name: 'access_tokens_sid_idx' });
+    await queryInterface.addIndex('AccessTokens', ['user_id', 'revoked_at'], { name: 'access_tokens_user_revoked_idx' });
   },
 
   async down(queryInterface) {

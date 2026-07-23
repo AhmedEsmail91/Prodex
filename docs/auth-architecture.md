@@ -167,15 +167,24 @@ cache `user:{id}:role:{role}:permissions`, 1-h TTL, JSON-parsed, refreshed on sw
   with documents submitted — pending/rejected/suspended factories get a business error and
   no factory claims.
 
-### Migrations (data-preserving)
+### Schema changes
 
-1. `users`: add `email_verified_at`, `phone_verified_at` (backfilled from
-   `UserAuthProviders` flags), `token_version` (default 0); partial unique indexes on
-   `email`/`phone` (`WHERE "deletedAt" IS NULL`).
-2. `Otps`: add `attempts`.
-3. `Factories`: add `rejected` enum value + workflow columns (backfill described above);
-   fix `FactoryLegalPapers` columns.
-4. `AccessTokens`: indexes on `(sid)` and `(user_id, revoked_at)`.
+Because the project is still pre-production (all databases are disposable), the auth
+schema changes are consolidated directly into the original create-table migrations
+instead of appended as separate ALTER migrations — recreate the database with
+`db:migrate` + `db:seed:all` to pick them up:
+
+- `create-user`: `email_verified_at`, `phone_verified_at`, `token_version`, partial
+  unique indexes on `email`/`phone` (`WHERE "deletedAt" IS NULL`).
+- `create-otp`: `attempts`.
+- `create-factory`: `rejected` enum value + `documents_submitted_at`, `reviewed_at`,
+  `rejection_reason`.
+- `create-factory-legal-papers`: real columns (`factory_id`, `file_id`, `title`)
+  replacing the scaffold fields.
+- `create-access-tokens`: indexes on `(sid)` and `(user_id, revoked_at)`.
+
+From the first real deployment onward the migration history must be treated as
+append-only: any later schema change gets a NEW migration file.
 
 ### Known follow-ups (out of scope here)
 

@@ -76,7 +76,20 @@ module.exports = {
         onDelete: 'SET NULL'
       },
       status: {
-        type: Sequelize.ENUM('pending', 'verified', 'suspended')
+        type: Sequelize.ENUM('pending', 'verified', 'suspended', 'rejected')
+      },
+      // approval workflow: docs submitted -> admin review -> verified/rejected
+      documents_submitted_at: {
+        type: Sequelize.DATE,
+        allowNull: true
+      },
+      reviewed_at: {
+        type: Sequelize.DATE,
+        allowNull: true
+      },
+      rejection_reason: {
+        type: Sequelize.STRING,
+        allowNull: true
       },
       plan_id: {
         type: Sequelize.UUID,
