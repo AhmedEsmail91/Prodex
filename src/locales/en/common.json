@@ -1,5 +1,5 @@
 {
-  "USER":{
+  "USER": {
     "NOT_FOUND": "User not found",
     "ALREADY_EXISTS": "User already exists",
     "NOT_ACTIVE": "User account is not active",
@@ -8,10 +8,8 @@
     "LOGGED_IN": "User logged in successfully",
     "LOGGED_OUT": "User logged out successfully"
   },
-  
   "INVALID_CREDENTIALS": "Invalid phone or password",
   "PASSWORD_TOO_WEAK": "Password is too weak",
-
   "USED_ALREADY": {
     "EMAIL_ALREADY_USED": "Email is already used",
     "PHONE_ALREADY_USED": "Phone number is already used"
@@ -26,14 +24,19 @@
     "SOME_NOT_FOUND": "Some permissions not found",
     "NOT_FOUND": "Permission not found"
   },
-  "OTP":{
+  "OTP": {
     "INVALID": "Invalid OTP",
     "EXPIRED": "OTP has expired",
     "SENT": "OTP has been sent to your email/phone",
     "VERIFIED": "OTP verified successfully",
     "EMAIL_ALREADY_VERIFIED": "Email is already verified",
     "PHONE_ALREADY_VERIFIED": "Phone number is already verified",
-    "VERIFIED_SUCCESSFULLY": "OTP verified successfully"
+    "VERIFIED_SUCCESSFULLY": "OTP verified successfully",
+    "INVALID_TYPE": "Invalid OTP type",
+    "TOO_MANY_ATTEMPTS": "Too many wrong attempts. Request a new code",
+    "WAIT_BEFORE_RESEND": "Please wait before requesting another code",
+    "RESEND_SUCCESS": "A new code has been sent",
+    "PHONE_REQUIRED": "A phone number is required"
   },
   "AUTH": {
     "ACCOUNT_SUSPENDED": "Account is suspended please contact support",
@@ -42,9 +45,12 @@
     "TOKEN_EXPIRED": "Token has expired",
     "INVALID_CREDENTIALS": "Invalid phone or password",
     "MISSING": "Authentication token is missing",
-    "SYNC_SUCCESS": "User data synchronized successfully"
+    "SYNC_SUCCESS": "User data synchronized successfully",
+    "MODE_SWITCHED": "Role switched successfully",
+    "SESSION_NOT_FOUND": "Session not found or already ended",
+    "TOKEN_MISSING": "Authentication token is missing",
+    "EMAIL_REQUIRED": "An email address is required"
   },
-
   "VERIFICATION": {
     "EMAIL_SENT": "Verification email sent",
     "EMAIL_VERIFIED": "Email verified successfully",
@@ -55,15 +61,14 @@
     "PHONE_NOT_VERIFIED": "Phone number is not verified. Please verify your phone number to proceed.",
     "PHONE_ALREADY_VERIFIED": "Phone number is already verified",
     "PHONE_FAILED": "Your phone number is not verified. Please verify your phone number to proceed.",
-    "EMAIL_FAILED": "Your email is not verified. Please verify your email to proceed."
-    },
-  
+    "EMAIL_FAILED": "Your email is not verified. Please verify your email to proceed.",
+    "REQUIRED": "Verification required. We sent you one-time codes to confirm your account"
+  },
   "PROFILE": {
     "NOT_FOUND": "Profile not found",
     "UPDATED": "Profile updated successfully",
     "INVALID_DATA": "Invalid profile data"
   },
-
   "COMPANY": {
     "NOT_FOUND": "Company not found",
     "EMAIL_ALREADY_EXISTS": "Company email is already used",
@@ -74,14 +79,15 @@
     "EMAIL_ALREADY_EXISTS": "Factory email is already used",
     "PHONE_ALREADY_EXISTS": "Factory phone number is already used",
     "CREATION_FAILED": "Failed to create factory. Please try again.",
-    "NO_FACTORIES_FOUND": "No factories found"
+    "NO_FACTORIES_FOUND": "No factories found",
+    "DOCUMENTS_REQUIRED": "Legal documents must be submitted before this action",
+    "DOCUMENTS_SUBMITTED": "Legal documents submitted. Your factory is pending review",
+    "REVIEWED": "Factory review saved"
   },
-  
   "INDUSTRY": {
     "NOT_FOUND": "Industry not found",
     "ALREADY_EXISTS": "Industry already exists"
   },
-
   "CATEGORY": {
     "NOT_FOUND": "Category not found",
     "ALREADY_EXISTS": "Category already exists",
@@ -89,25 +95,21 @@
     "INVALID_PARENT": "Invalid parent category",
     "HAS_CHILDREN": "Category has sub-categories and cannot be deleted"
   },
-
   "FACTORY_NOT_FOUND": "Factory not found",
   "FACTORY_ALREADY_EXISTS": "Factory already exists",
   "FACTORY_NOT_APPROVED": "Factory is not approved yet",
   "FACTORY_BLOCKED": "Factory is blocked",
-
   "COMPANY_NOT_FOUND": "Company not found",
   "COMPANY_ALREADY_EXISTS": "Company already exists",
   "COMPANY_NOT_APPROVED": "Company is not approved yet",
   "COMPANY_BLOCKED": "Company is blocked",
-
   "PRODUCT_NOT_FOUND": "Product not found",
   "PRODUCT_ALREADY_EXISTS": "Product already exists",
   "PRODUCT_NOT_AVAILABLE": "Product is not available",
   "PRODUCT_OUT_OF_STOCK": "Product is out of stock",
   "PRODUCT_INVALID_CATEGORY": "Product category is invalid",
-
   "TENDER": {
-    "CREATION_FAILED":"Failed to create factory. Please try again.",
+    "CREATION_FAILED": "Failed to create factory. Please try again.",
     "NOT_FOUND": "Tender not found",
     "ALREADY_EXISTS": "Tender already exists",
     "CLOSED": "Tender is closed",
@@ -122,11 +124,10 @@
       "ACCEPTED": "tender offer accepted successfully.",
       "REJECTED": "tender offer rejected successfully."
     },
-    "CREATION_FAILED":"Failed to create tender offer. Please try again.",
+    "CREATION_FAILED": "Failed to create tender offer. Please try again.",
     "NOT_FOUND": "Tender offer not found",
     "ALREADY_EXISTS": "Tender offer already exists"
   },
-
   "RFQ_NOT_FOUND": "RFQ not found",
   "RFQ_ALREADY_EXISTS": "RFQ already exists",
   "RFQ_CLOSED": "RFQ is closed",
@@ -134,24 +135,20 @@
   "RFQ_ALREADY_REJECTED": "RFQ is already rejected",
   "RFQ_INVALID_STATUS": "Invalid RFQ status",
   "RFQ_NOT_ALLOWED": "You are not allowed to access this RFQ",
-
   "RFQ_RESPONSE_NOT_FOUND": "RFQ response not found",
   "RFQ_RESPONSE_ALREADY_EXISTS": "RFQ response already exists",
   "RFQ_RESPONSE_ALREADY_SENT": "RFQ response already sent",
   "RFQ_RESPONSE_INVALID_STATUS": "Invalid RFQ response status",
   "RFQ_RESPONSE_NOT_ALLOWED": "You are not allowed to access this RFQ response",
-
   "NOTIFICATION_NOT_FOUND": "Notification not found",
   "NOTIFICATION_ALREADY_READ": "Notification already marked as read",
   "NOTIFICATION_DISABLED": "Notifications are disabled",
-
   "CHAT_NOT_FOUND": "Chat not found",
   "CHAT_ALREADY_EXISTS": "Chat already exists",
   "CHAT_ACCESS_DENIED": "You are not allowed to access this chat",
   "MESSAGE_NOT_FOUND": "Message not found",
   "MESSAGE_EMPTY": "Message cannot be empty",
   "MESSAGE_TOO_LONG": "Message is too long",
-
   "FILE": {
     "NOT_FOUND": "File not found",
     "FETCH_ERROR": "Error fetching file",
@@ -161,9 +158,11 @@
     "LOGO_UPLOAD_FAILED_NOTHING_SAVED": "Failed to upload logo. Nothing saved.",
     "BANNER_UPLOAD_FAILED_NOTHING_SAVED": "Failed to upload banner. Nothing saved."
   },
-
   "VALIDATION_ERROR": "Validation error",
   "DATABASE_ERROR": "Database error",
   "UNKNOWN_ERROR": "Something went wrong",
-  "INTERNAL_SERVER_ERROR": "Internal server error"
+  "INTERNAL_SERVER_ERROR": "Internal server error",
+  "COMPANY_RECORD_NOT_FOUND": "No company account found for this user",
+  "FACTORY_RECORD_NOT_FOUND": "No factory account found for this user",
+  "USER_CREATION_FAILED": "Failed to create the user"
 }

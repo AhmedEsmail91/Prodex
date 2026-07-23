@@ -7,6 +7,7 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       this.hasMany(models.Reviews, { foreignKey: 'company_id', as: 'reviews' });
       this.hasMany(models.Certificate, { foreignKey: 'factory_id', as: 'certificates' });
+      this.hasMany(models.FactoryLegalPapers, { foreignKey: 'factory_id', as: 'legal_papers' });
       this.hasMany(models.AccessTokens, {
         foreignKey: 'active_factory_id',
         as: 'active_sessions',
@@ -69,7 +70,11 @@ module.exports = (sequelize, DataTypes) => {
     banner_file_id: DataTypes.UUID,
     user_id: DataTypes.UUID,
     industry_id: DataTypes.UUID,
-    status: {type: DataTypes.ENUM('pending','verified','suspended'), defaultValue: 'pending'},
+    status: {type: DataTypes.ENUM('pending','verified','suspended','rejected'), defaultValue: 'pending'},
+    // approval workflow: docs submitted -> admin review -> verified/rejected
+    documents_submitted_at: DataTypes.DATE,
+    reviewed_at: DataTypes.DATE,
+    rejection_reason: DataTypes.STRING,
     plan_id: DataTypes.UUID,
     deletedAt: DataTypes.DATE
   }, {

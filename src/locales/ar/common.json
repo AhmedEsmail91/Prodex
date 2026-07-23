@@ -1,5 +1,5 @@
 {
-  "USER":{
+  "USER": {
     "NOT_FOUND": "المستخدم غير موجود",
     "ALREADY_EXISTS": "المستخدم موجود بالفعل",
     "NOT_ACTIVE": "حساب المستخدم غير مفعل",
@@ -10,7 +10,6 @@
   },
   "INVALID_CREDENTIALS": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
   "PASSWORD_TOO_WEAK": "كلمة المرور ضعيفة",
-
   "USED_ALREADY": {
     "EMAIL_ALREADY_USED": "البريد الإلكتروني مستخدم بالفعل",
     "PHONE_ALREADY_USED": "رقم الهاتف مستخدم بالفعل"
@@ -19,21 +18,25 @@
     "NOT_FOUND": "الدور غير موجود",
     "ALREADY_EXISTS": "الدور موجود بالفعل",
     "HAS_ASSOCIATED_USERS": "لا يمكن حذف الدور لأنه مرتبط بمستخدمين",
-    "CANNOT_DELETE_SPECIAL": "لا يمكن حذف الأدوار النظامية المحددة مسبقًا."},
-
+    "CANNOT_DELETE_SPECIAL": "لا يمكن حذف الأدوار النظامية المحددة مسبقًا."
+  },
   "PERMISSION": {
     "SOME_NOT_FOUND": "بعض الصلاحيات غير موجودة",
     "NOT_FOUND": "الصلاحية غير موجودة"
   },
-  
-  "OTP":{
+  "OTP": {
     "INVALID": "رمز التحقق غير صحيح",
     "EXPIRED": "انتهت صلاحية رمز التحقق",
     "SENT": "تم إرسال رمز التحقق إلى بريدك الإلكتروني/رقم هاتفك",
     "VERIFIED": "تم التحقق من رمز التحقق بنجاح",
     "EMAIL_ALREADY_VERIFIED": "تم التحقق من البريد الإلكتروني مسبقًا",
     "PHONE_ALREADY_VERIFIED": "تم التحقق من رقم الهاتف مسبقًا",
-    "VERIFIED_SUCCESSFULLY": "تم التحقق من رمز التحقق بنجاح"
+    "VERIFIED_SUCCESSFULLY": "تم التحقق من رمز التحقق بنجاح",
+    "INVALID_TYPE": "نوع رمز التحقق غير صالح",
+    "TOO_MANY_ATTEMPTS": "محاولات خاطئة كثيرة. اطلب رمزًا جديدًا",
+    "WAIT_BEFORE_RESEND": "يرجى الانتظار قبل طلب رمز آخر",
+    "RESEND_SUCCESS": "تم إرسال رمز جديد",
+    "PHONE_REQUIRED": "رقم الهاتف مطلوب"
   },
   "AUTH": {
     "ACCOUNT_SUSPENDED": "تم توقف الحساب يرجى الاتصال بالدعم",
@@ -42,9 +45,12 @@
     "ACCESS_DENIED": "غير مسموح لك",
     "MISSING": "رمز المصادقة مفقود",
     "INVALID_CREDENTIALS": "رقم الهاتف أو كلمة المرور غير صحيحة",
-    "SYNC_SUCCESS": "تم مزامنة بيانات المستخدم بنجاح"
+    "SYNC_SUCCESS": "تم مزامنة بيانات المستخدم بنجاح",
+    "MODE_SWITCHED": "تم تبديل الدور بنجاح",
+    "SESSION_NOT_FOUND": "الجلسة غير موجودة أو منتهية",
+    "TOKEN_MISSING": "رمز المصادقة مفقود",
+    "EMAIL_REQUIRED": "البريد الإلكتروني مطلوب"
   },
-  
   "VERIFICATION": {
     "EMAIL_SENT": "تم إرسال بريد التحقق الإلكتروني",
     "EMAIL_VERIFIED": "تم التحقق من البريد الإلكتروني بنجاح",
@@ -55,24 +61,21 @@
     "PHONE_ALREADY_VERIFIED": "تم التحقق من رقم الهاتف مسبقًا",
     "PHONE_NOT_VERIFIED": "رقم الهاتف غير متحقق منه. يرجى التحقق من رقم هاتفك للمتابعة.",
     "PHONE_FAILED": "لم يتم التحقق من رقم هاتفك. يرجى التحقق من رقم هاتفك للمتابعة.",
-    "EMAIL_FAILED": "لم يتم التحقق من بريدك الإلكتروني. يرجى التحقق من بريدك الإلكتروني للمتابعة."
+    "EMAIL_FAILED": "لم يتم التحقق من بريدك الإلكتروني. يرجى التحقق من بريدك الإلكتروني للمتابعة.",
+    "REQUIRED": "التحقق مطلوب. أرسلنا لك رموزًا لمرة واحدة لتأكيد حسابك"
   },
-
   "PROFILE": {
     "NOT_FOUND": "الملف الشخصي غير موجود",
     "UPDATED": "تم تحديث الملف الشخصي بنجاح",
     "INVALID_DATA": "بيانات الملف الشخصي غير صحيحة"
   },
-  
   "COMPANY": {
     "NOT_FOUND": "الشركة غير موجودة",
     "EMAIL_ALREADY_EXISTS": "البريد الإلكتروني للشركة مستخدم بالفعل",
     "PHONE_ALREADY_EXISTS": "رقم هاتف الشركة مستخدم بالفعل"
   },
-
   "INDUSTRY_NOT_FOUND": "المجال غير موجود",
   "INDUSTRY_ALREADY_EXISTS": "المجال موجود بالفعل",
-
   "CATEGORY": {
     "NOT_FOUND": "التصنيف غير موجود",
     "ALREADY_EXISTS": "التصنيف موجود بالفعل",
@@ -80,25 +83,25 @@
     "INVALID_PARENT": "التصنيف الرئيسي غير صحيح",
     "HAS_CHILDREN": "لا يمكن حذف التصنيف لأنه يحتوي على تصنيفات فرعية"
   },
-
   "FACTORY": {
     "NOT_FOUND": "المصنع غير موجود",
     "EMAIL_ALREADY_EXISTS": "البريد الإلكتروني للمصنع مستخدم بالفعل",
     "PHONE_ALREADY_EXISTS": "رقم هاتف المصنع مستخدم بالفعل",
     "CREATION_FAILED": "فشل في إنشاء المصنع. يرجى المحاولة مرة أخرى.",
-    "NO_FACTORIES_FOUND": "لم يتم العثور على مصانع"
+    "NO_FACTORIES_FOUND": "لم يتم العثور على مصانع",
+    "DOCUMENTS_REQUIRED": "يجب تقديم المستندات القانونية قبل هذا الإجراء",
+    "DOCUMENTS_SUBMITTED": "تم تقديم المستندات القانونية. مصنعك قيد المراجعة",
+    "REVIEWED": "تم حفظ مراجعة المصنع"
   },
   "COMPANY_NOT_FOUND": "الشركة غير موجودة",
   "COMPANY_ALREADY_EXISTS": "الشركة موجودة بالفعل",
   "COMPANY_NOT_APPROVED": "الشركة لم يتم اعتمادها بعد",
   "COMPANY_BLOCKED": "تم حظر الشركة",
-
   "PRODUCT_NOT_FOUND": "المنتج غير موجود",
   "PRODUCT_ALREADY_EXISTS": "المنتج موجود بالفعل",
   "PRODUCT_NOT_AVAILABLE": "المنتج غير متاح",
   "PRODUCT_OUT_OF_STOCK": "المنتج غير متوفر في المخزون",
   "PRODUCT_INVALID_CATEGORY": "تصنيف المنتج غير صحيح",
-
   "TENDER": {
     "CREATION_FAILED": "فشل في إنشاء المناقصة. يرجى المحاولة مرة أخرى.",
     "NOT_FOUND": "المناقصة غير موجود",
@@ -126,24 +129,20 @@
   "RFQ_ALREADY_REJECTED": "تم رفض طلب عرض السعر بالفعل",
   "RFQ_INVALID_STATUS": "حالة طلب عرض السعر غير صحيحة",
   "RFQ_NOT_ALLOWED": "غير مسموح لك بالوصول إلى طلب عرض السعر هذا",
-
   "RFQ_RESPONSE_NOT_FOUND": "رد عرض السعر غير موجود",
   "RFQ_RESPONSE_ALREADY_EXISTS": "رد عرض السعر موجود بالفعل",
   "RFQ_RESPONSE_ALREADY_SENT": "تم إرسال رد عرض السعر بالفعل",
   "RFQ_RESPONSE_INVALID_STATUS": "حالة رد عرض السعر غير صحيحة",
   "RFQ_RESPONSE_NOT_ALLOWED": "غير مسموح لك بالوصول إلى رد عرض السعر هذا",
-
   "NOTIFICATION_NOT_FOUND": "الإشعار غير موجود",
   "NOTIFICATION_ALREADY_READ": "تم وضع علامة كمقروء مسبقًا",
   "NOTIFICATION_DISABLED": "الإشعارات غير مفعلة",
-
   "CHAT_NOT_FOUND": "المحادثة غير موجودة",
   "CHAT_ALREADY_EXISTS": "المحادثة موجودة بالفعل",
   "CHAT_ACCESS_DENIED": "غير مسموح لك بالوصول إلى هذه المحادثة",
   "MESSAGE_NOT_FOUND": "الرسالة غير موجودة",
   "MESSAGE_EMPTY": "لا يمكن إرسال رسالة فارغة",
   "MESSAGE_TOO_LONG": "الرسالة طويلة جدًا",
-  
   "FILE": {
     "NOT_FOUND": "الملف غير موجود",
     "FETCH_ERROR": "حدث خطأ أثناء جلب الملف",
@@ -153,9 +152,11 @@
     "LOGO_UPLOAD_FAILED_NOTHING_SAVED": "فشل في رفع الشعار. لم يتم حفظ أي شيء.",
     "BANNER_UPLOAD_FAILED_NOTHING_SAVED": "فشل في رفع البانر. لم يتم حفظ أي شيء."
   },
-
   "VALIDATION_ERROR": "خطأ في التحقق من البيانات",
   "DATABASE_ERROR": "خطأ في قاعدة البيانات",
   "UNKNOWN_ERROR": "حدث خطأ غير متوقع",
-  "INTERNAL_SERVER_ERROR": "خطأ داخلي في السيرفر"
+  "INTERNAL_SERVER_ERROR": "خطأ داخلي في السيرفر",
+  "COMPANY_RECORD_NOT_FOUND": "لا يوجد حساب شركة لهذا المستخدم",
+  "FACTORY_RECORD_NOT_FOUND": "لا يوجد حساب مصنع لهذا المستخدم",
+  "USER_CREATION_FAILED": "فشل إنشاء المستخدم"
 }

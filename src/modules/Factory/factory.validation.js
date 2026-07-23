@@ -52,8 +52,28 @@ const id_params_schema = Joi.object({
     id: Joi.string().uuid().required(),
 });
 
+const submit_legal_papers_schema = Joi.object({
+    id: Joi.string().uuid().required(),
+    papers: Joi.array().items(Joi.object({
+        file_id: Joi.string().uuid().required(),
+        title: Joi.string().max(255).allow(null, ''),
+    })).min(1).required(),
+});
+
+const review_factory_schema = Joi.object({
+    id: Joi.string().uuid().required(),
+    action: Joi.string().valid('approve', 'reject').required(),
+    reason: Joi.string().max(255).when('action', {
+        is: 'reject',
+        then: Joi.required(),
+        otherwise: Joi.optional().allow(null, ''),
+    }),
+});
+
 module.exports = {
     create_factory_schema,
     update_factory_schema,
-    id_params_schema
+    id_params_schema,
+    submit_legal_papers_schema,
+    review_factory_schema
 };

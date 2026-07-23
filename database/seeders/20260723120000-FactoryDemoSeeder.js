@@ -117,6 +117,8 @@ module.exports = {
         role_id: roleId,
         status: 'active',
         preferred_language: 'en',
+        email_verified_at: now(),
+        phone_verified_at: now(),
         createdAt: now(),
         updatedAt: now(),
       });
@@ -207,6 +209,8 @@ module.exports = {
         user_id: demoId('0001', i + 1),
         industry_id: industries[i % (industries.length || 1)]?.id || null,
         status: 'verified',
+        documents_submitted_at: now(),
+        reviewed_at: now(),
         plan_id: PLAN_ID,
         createdAt: now(),
         updatedAt: now(),

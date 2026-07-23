@@ -50,6 +50,12 @@ module.exports = (sequelize, DataTypes) => {
         as: 'role'
       });
       
+      // a user can hold several provider rows (local + firebase)
+      this.hasMany(models.UserAuthProvider, {
+        foreignKey: 'user_id',
+        as: 'auth_providers'
+      });
+      // legacy alias kept for existing includes; prefer auth_providers
       this.hasOne(models.UserAuthProvider, {
         foreignKey: 'user_id',
         as: 'auth_provider'
@@ -96,6 +102,21 @@ module.exports = (sequelize, DataTypes) => {
     status: {
       type: DataTypes.ENUM('active', 'inactive', 'banned'),
       defaultValue: 'active',
+    },
+    // user-level verification: the single source of truth across providers
+    email_verified_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    phone_verified_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    // bumped to invalidate every outstanding token of the user
+    token_version: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
     },
     preferred_language: {
       type: DataTypes.STRING,

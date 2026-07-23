@@ -18,8 +18,13 @@ module.exports = (sequelize, DataTypes) => {
       primaryKey: true
     },
     user_id: DataTypes.UUID,
-    otp: DataTypes.STRING,
+    otp: DataTypes.STRING, // sha256(user_id:code) — codes are never stored in plain text
     expiry: DataTypes.DATE,
+    attempts: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0
+    },
     type:DataTypes.ENUM('email', 'phone'),
     status: {
       type: DataTypes.ENUM('active', 'inactive'),

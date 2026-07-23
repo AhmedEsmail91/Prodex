@@ -19,6 +19,8 @@ module.exports = (sequelize, DataTypes) => {
   }
   FactoryLegalPapers.init({
     factory_id: DataTypes.UUID,
+    file_id: DataTypes.UUID,
+    title: DataTypes.STRING,
   }, {
     sequelize,
     paranoid: true,
