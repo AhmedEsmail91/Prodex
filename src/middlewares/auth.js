@@ -50,6 +50,9 @@ const authenticateWith = (types) =>
             if (err.name === "TokenExpiredError") {
                 return unauthorized(req, res, "AUTH.TOKEN_EXPIRED");
             }
+            if (err.code === "SESSION_SUPERSEDED") {
+                return unauthorized(req, res, "AUTH.SESSION_SUPERSEDED");
+            }
             return unauthorized(req, res);
         }
 
@@ -72,6 +75,7 @@ const authenticateWith = (types) =>
             user_id: decoded.sub || decoded.user_id,
             sub: decoded.sub || decoded.user_id,
         };
+        req.token = token; // raw token, e.g. for idempotent same-role switches
         req.session = session || undefined;
         return next();
     });

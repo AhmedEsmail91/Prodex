@@ -186,7 +186,9 @@ const validateAccessToken = async (token) => {
 
     if (!session) fail('SESSION_INVALID');
     if (session.expires_at && session.expires_at < new Date()) fail('SESSION_INVALID');
-    if (session.hashed_token !== hashToken(token)) fail('SESSION_INVALID');
+    // hash mismatch = a VALID signature but the session has since been rotated
+    // (newer sign-in or role switch) — distinct code so clients get a clear error
+    if (session.hashed_token !== hashToken(token)) fail('SESSION_SUPERSEDED');
 
     return { decoded, session };
 };

@@ -227,6 +227,16 @@ get `401` on its next use:
 { "message": "Role switched successfully", "token": "<new access JWT>", "active_role": "factory" }
 ```
 
+> ⚠️ **Always replace your stored token with the `token` from the response.**
+> After a switch to a *different* role, the previous token is dead — replaying
+> it returns `401 AUTH.SESSION_SUPERSEDED` ("This token was replaced by a
+> newer sign-in or role switch...") on every subsequent request.
+
+**Switching to the role that is already active is a no-op**: eligibility is
+still validated against the DB, but the session is *not* rotated and the same
+token is returned — nothing gets invalidated. So calling
+`switch-mode {"mode":"company"}` twice in a row with the same token is safe.
+
 Permissions are resolved from the *active role*, so they change with the switch
 (the per-role permission cache is refreshed).
 

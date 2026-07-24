@@ -222,6 +222,18 @@ const switch_mode = catchError(async (req, res, next) => {
         return next(new AppError(req.t(eligibility.error), eligibility.status || 403));
     }
 
+    // switching to the role that is already active is a no-op: keep the
+    // current token instead of rotating (rotation would invalidate the
+    // token the client just used, for no security benefit)
+    const currentRole = req.auth.active_role || req.auth.mode;
+    if (mode === currentRole) {
+        return res.status(200).json({
+            message: req.t("AUTH.MODE_SWITCHED"),
+            token: req.token,
+            active_role: mode,
+        });
+    }
+
     const { token } = await tokenService.rotateSession({
         session,
         user,
