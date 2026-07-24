@@ -49,12 +49,14 @@ const create_tender = catchError(async (req, res, next) => {
     status,
     attachments_ids
   } = req.body;
-  const files= await Files.findAll({
-    where: {
-      id: attachments_ids}
-  });
-  if (files.length !== attachments_ids.length) {
-    return next(new AppError(req.t("FILE.NOT_FOUND"), 404));
+  if (attachments_ids !== undefined) {
+    const files= await Files.findAll({
+      where: {
+        id: attachments_ids}
+    });
+    if (files.length !== attachments_ids.length) {
+      return next(new AppError(req.t("FILE.NOT_FOUND"), 404));
+    }
   }
   const {sub, company_id} = req.auth;
   // handling files (attachments) if they exist in the request

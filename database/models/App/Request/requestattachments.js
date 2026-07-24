@@ -14,6 +14,11 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   RequestAttachments.init({
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true
+    },
     tender_id: DataTypes.UUID,
     file_id: DataTypes.UUID,
     note: DataTypes.STRING
